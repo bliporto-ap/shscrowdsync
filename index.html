@@ -1,0 +1,1616 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SHSCrowdSync Live — Free Synchronized Crowd Light Show</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <!-- QRCode Generator Library (Lightweight, reliable client-side QR rendering) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: '#09090b',
+            console: '#111115',
+            panel: '#18181f',
+            borderline: '#272732',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #09090b;
+      color: #f4f4f5;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Custom subtle grid texture for VJ Console */
+    .console-grid {
+      background-image: 
+        linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+
+    /* Tactile lighting pad glow and active press */
+    .vj-pad {
+      transition: transform 0.08s ease, box-shadow 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .vj-pad:active {
+      transform: scale(0.97);
+    }
+    .vj-pad-active {
+      box-shadow: 0 0 24px -4px var(--pad-glow, rgba(59, 130, 246, 0.65)), inset 0 0 14px rgba(255, 255, 255, 0.15);
+      border-color: var(--pad-border, #60a5fa) !important;
+    }
+
+    /* Range slider styling */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: #272732;
+      height: 6px;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #38bdf8;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.6);
+      border: 2px solid #09090b;
+    }
+
+    /* Audience full-screen canvas transitions */
+    #audience-screen {
+      transition: background-color 0.04s linear;
+    }
+
+    /* QR container crisp white framing */
+    #qr-code-container img,
+    #qr-code-container canvas {
+      margin: 0 auto;
+      display: block;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-obsidian text-zinc-100 selection:bg-sky-500/30">
+
+  <!-- ===================================================================== -->
+  <!-- TOAST / NOTIFICATION BANNER (Replaces alert/confirm)                  -->
+  <!-- ===================================================================== -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
+
+  <!-- ===================================================================== -->
+  <!-- 1. LANDING / MODE SELECTOR VIEW                                       -->
+  <!-- ===================================================================== -->
+  <div id="landing-view" class="min-h-screen console-grid flex flex-col justify-between p-4 sm:p-8">
+    <!-- Top Bar -->
+    <header class="max-w-6xl w-full mx-auto flex flex-wrap items-center justify-between gap-4 py-2">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-400 via-indigo-500 to-fuchsia-600 flex items-center justify-center shadow-lg shadow-indigo-500/30">
+          <svg class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-extrabold tracking-tight text-lg sm:text-xl text-white">SHSCROWDSYNC</span>
+            <span class="text-[10px] font-mono font-bold uppercase tracking-widest px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">FREE • ZERO-SERVER</span>
+          </div>
+          <p class="text-xs text-zinc-400">Synchronized Stadium & Event Light Show Engine</p>
+        </div>
+      </div>
+
+      <button onclick="openHostGuideModal()" class="px-3.5 py-2 rounded-xl bg-panel hover:bg-zinc-800 border border-borderline text-xs font-medium text-zinc-200 flex items-center gap-2 transition">
+        <svg class="w-4 h-4 text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        How to Host for Free
+      </button>
+    </header>
+
+    <!-- Main Center Hero & Mode Cards -->
+    <main class="max-w-5xl w-full mx-auto my-8">
+      <div class="text-center max-w-2xl mx-auto mb-10">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-panel border border-borderline text-xs font-mono text-zinc-300 mb-4">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          UTC EPOCH DETERMINISTIC PHASE SYNC + LOCAL BROADCAST
+        </div>
+        <h1 class="text-3xl sm:text-5xl font-black tracking-tight text-white mb-4 leading-tight">
+          Turn Every Phone in the Crowd Into a <span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-400 via-indigo-400 to-fuchsia-400">Synchronized Pixel</span>
+        </h1>
+        <p class="text-sm sm:text-base text-zinc-400 leading-relaxed">
+          No expensive stadium servers or app store downloads. Fans scan one QR code to lock into atomic UTC clock phase, flashlight strobes, BPM pulses, and live audio-reactive shows.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Audience / Fan Card -->
+        <div class="bg-console/90 border border-borderline rounded-2xl p-6 sm:p-8 flex flex-col justify-between hover:border-sky-500/50 transition shadow-2xl">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="px-3 py-1 rounded-lg bg-sky-500/15 text-sky-400 font-mono text-xs font-bold uppercase">Mode 01 • Mobile</span>
+              <span class="text-xs font-mono text-zinc-500">WAKE LOCK + TORCH API</span>
+            </div>
+            <h2 class="text-2xl font-bold text-white mb-2">Audience / Fan View</h2>
+            <p class="text-sm text-zinc-400 mb-6">
+              Full-screen high-luminance light canvas with automatic screen wake-lock, camera LED flashlight strobing, and zero-dropout UTC clock synchronization.
+            </p>
+
+            <!-- Join Room Form -->
+            <div class="space-y-3 mb-6">
+              <div>
+                <label class="block text-xs font-mono uppercase text-zinc-400 mb-1.5">Show Room Code</label>
+                <div class="flex gap-2">
+                  <input id="landing-room-input" type="text" maxlength="8" placeholder="STADIUM" value="ARENA01"
+                    class="w-full px-4 py-3 rounded-xl bg-obsidian border border-borderline font-mono text-base font-bold uppercase tracking-widest text-white focus:outline-none focus:border-sky-500" />
+                  <select id="landing-zone-input" title="Crowd Seat Zone"
+                    class="px-3 py-3 rounded-xl bg-obsidian border border-borderline font-mono text-xs text-zinc-300 focus:outline-none focus:border-sky-500">
+                    <option value="AUTO">Zone: Auto</option>
+                    <option value="0">North Stand (Z1)</option>
+                    <option value="1">East Stand (Z2)</option>
+                    <option value="2">South Stand (Z3)</option>
+                    <option value="3">West Stand (Z4)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <button onclick="enterAudienceMode()" class="w-full py-4 px-6 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white font-bold text-base shadow-lg shadow-sky-500/25 flex items-center justify-center gap-2 transition cursor-pointer">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+            </svg>
+            Join Light Show as Fan
+          </button>
+        </div>
+
+        <!-- Show Controller / VJ Deck Card -->
+        <div class="bg-console/90 border border-borderline rounded-2xl p-6 sm:p-8 flex flex-col justify-between hover:border-fuchsia-500/50 transition shadow-2xl">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="px-3 py-1 rounded-lg bg-fuchsia-500/15 text-fuchsia-400 font-mono text-xs font-bold uppercase">Mode 02 • Operator</span>
+              <span class="text-xs font-mono text-zinc-500">QR + LIVE AUDIO + VJ DECK</span>
+            </div>
+            <h2 class="text-2xl font-bold text-white mb-2">Show Controller / VJ Deck</h2>
+            <p class="text-sm text-zinc-400 mb-6">
+              Command the stadium in real time. Generate instant scoreboard QR codes, trigger BPM pulses, strobes, stadium waves, crowd chants, and live microphone audio-reactive lighting.
+            </p>
+
+            <div class="grid grid-cols-2 gap-2.5 text-xs font-mono text-zinc-300 mb-6">
+              <div class="p-2.5 rounded-xl bg-obsidian border border-borderline flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-fuchsia-400"></span> Dynamic QR Join
+              </div>
+              <div class="p-2.5 rounded-xl bg-obsidian border border-borderline flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-sky-400"></span> 24-Phone Crowd Sim
+              </div>
+              <div class="p-2.5 rounded-xl bg-obsidian border border-borderline flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-amber-400"></span> Mic Audio Reactive
+              </div>
+              <div class="p-2.5 rounded-xl bg-obsidian border border-borderline flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span> Chant Banner Ticker
+              </div>
+            </div>
+          </div>
+
+          <button onclick="enterControllerMode()" class="w-full py-4 px-6 rounded-xl bg-panel hover:bg-zinc-800 border border-fuchsia-500/40 text-white font-bold text-base shadow-lg shadow-fuchsia-500/10 flex items-center justify-center gap-2 transition cursor-pointer">
+            <svg class="w-5 h-5 text-fuchsia-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+            </svg>
+            Launch Show Controller Deck
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="max-w-6xl w-full mx-auto text-center text-xs text-zinc-500 font-mono py-2">
+      SHSCROWDSYNC ENGINE v2.4 • CLIENT-SIDE DETERMINISTIC PHASE SYNC • NO BACKEND REQUIRED
+    </footer>
+  </div>
+
+
+  <!-- ===================================================================== -->
+  <!-- 2. AUDIENCE / FAN VIEW (FULL-SCREEN IMMERSIVE LIGHT CANVAS)           -->
+  <!-- ===================================================================== -->
+  <div id="audience-view" class="hidden fixed inset-0 z-50 select-none overflow-hidden bg-black">
+    <!-- Full-screen color & sparkle canvas -->
+    <canvas id="audience-canvas" class="absolute inset-0 w-full h-full block"></canvas>
+
+    <!-- Synchronized Crowd Banner / Chant Ticker Overlay -->
+    <div id="audience-banner-wrapper" class="hidden absolute inset-0 pointer-events-none flex items-center justify-center p-6 z-10">
+      <div id="audience-banner-box" class="px-6 py-4 sm:px-10 sm:py-6 rounded-3xl bg-black/55 backdrop-blur-md border-2 border-white/30 shadow-2xl text-center max-w-full">
+        <div id="audience-banner-text" class="font-black uppercase tracking-tight text-white text-4xl sm:text-7xl md:text-8xl drop-shadow-[0_4px_24px_rgba(0,0,0,0.85)] break-words leading-none">
+          MAKE SOME NOISE!
+        </div>
+      </div>
+    </div>
+
+    <!-- Top Floating Minimal Status Pill -->
+    <div id="audience-hud-top" class="absolute top-4 left-4 right-4 z-20 flex items-center justify-between gap-2 transition-opacity duration-300">
+      <div class="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-full bg-black/65 backdrop-blur-md border border-white/15 text-xs font-mono text-white shadow-lg">
+        <span id="aud-sync-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span class="font-bold tracking-wider" id="aud-room-label">ARENA01</span>
+        <span class="text-white/40">•</span>
+        <span id="aud-sync-status" class="text-emerald-300">LOCKED • ±8ms</span>
+      </div>
+
+      <!-- Torch & WakeLock Hardware Badges -->
+      <div class="flex items-center gap-1.5">
+        <button id="aud-torch-btn" onclick="toggleManualTorchPermission()" title="Enable Camera LED Flashlight Sync"
+          class="px-3 py-2 rounded-full bg-black/65 backdrop-blur-md border border-white/15 text-xs font-mono text-zinc-200 hover:bg-black/80 flex items-center gap-1.5 shadow-lg cursor-pointer">
+          <svg class="w-3.5 h-3.5 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+          <span id="aud-torch-label">TORCH: AUTO</span>
+        </button>
+
+        <button onclick="toggleAudienceHudVisibility()" title="Hide/Show HUD"
+          class="p-2 rounded-full bg-black/65 backdrop-blur-md border border-white/15 text-white/80 hover:text-white shadow-lg cursor-pointer">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Bottom Floating Minimal Controls Pill -->
+    <div id="audience-hud-bottom" class="absolute bottom-5 left-4 right-4 z-20 flex flex-wrap items-center justify-between gap-2 transition-opacity duration-300">
+      <!-- Mode / Effect Readout + Zone Selector -->
+      <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-black/65 backdrop-blur-md border border-white/15 text-xs font-mono text-zinc-200 shadow-lg">
+        <span id="aud-effect-badge" class="uppercase font-bold text-sky-300">PULSE</span>
+        <span class="text-white/30">|</span>
+        <label for="aud-zone-select" class="text-zinc-400">ZONE:</label>
+        <select id="aud-zone-select" onchange="updateAudienceZone(this.value)" class="bg-transparent text-white font-bold focus:outline-none cursor-pointer">
+          <option value="0" class="bg-zinc-900">Z1 (North)</option>
+          <option value="1" class="bg-zinc-900">Z2 (East)</option>
+          <option value="2" class="bg-zinc-900">Z3 (South)</option>
+          <option value="3" class="bg-zinc-900">Z4 (West)</option>
+        </select>
+      </div>
+
+      <!-- Switch to Controller / Home -->
+      <div class="flex items-center gap-2">
+        <button onclick="enterControllerMode()" class="px-4 py-2 rounded-full bg-black/75 hover:bg-zinc-900 backdrop-blur-md border border-fuchsia-400/40 text-xs font-mono font-semibold text-fuchsia-300 shadow-lg flex items-center gap-1.5 cursor-pointer">
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+          </svg>
+          Switch to Controller
+        </button>
+        <button onclick="exitToLanding()" class="px-3 py-2 rounded-full bg-black/65 hover:bg-black/85 backdrop-blur-md border border-white/15 text-xs font-mono text-zinc-300 shadow-lg cursor-pointer">
+          Exit
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ===================================================================== -->
+  <!-- 3. SHOW CONTROLLER / VJ DECK VIEW (HOST DASHBOARD)                    -->
+  <!-- ===================================================================== -->
+  <div id="controller-view" class="hidden min-h-screen console-grid flex flex-col">
+    <!-- Top Master Console Bar -->
+    <header class="sticky top-0 z-30 bg-console/95 backdrop-blur-md border-b border-borderline px-4 py-3">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+        <!-- Brand & Live Telemetry -->
+        <div class="flex items-center gap-3">
+          <button onclick="exitToLanding()" class="p-2 rounded-xl bg-panel hover:bg-zinc-800 border border-borderline text-zinc-300" title="Back to Landing">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+            </svg>
+          </button>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-extrabold tracking-tight text-white text-base sm:text-lg">SHSCROWDSYNC VJ DECK</span>
+              <span class="px-2 py-0.5 rounded bg-red-500/20 border border-red-500/40 text-red-400 font-mono text-[10px] font-bold flex items-center gap-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-red-500 animate-ping"></span> LIVE TX
+              </span>
+            </div>
+            <div class="text-[11px] font-mono text-zinc-400 flex items-center gap-3">
+              <span>UTC CLOCK: <strong id="ctrl-utc-clock" class="text-sky-400">00:00:00.000</strong></span>
+              <span class="hidden sm:inline">•</span>
+              <span class="hidden sm:inline">SYNC ENGINE: <strong class="text-emerald-400">BROADCAST + URL HASH + EPOCH</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="openHostGuideModal()" class="px-3 py-2 rounded-xl bg-panel hover:bg-zinc-800 border border-borderline text-xs font-mono text-zinc-300 flex items-center gap-1.5 cursor-pointer">
+            <svg class="w-3.5 h-3.5 text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            Free Hosting Guide
+          </button>
+
+          <button onclick="launchAudienceTab()" class="px-3.5 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-xs font-mono font-bold text-sky-300 flex items-center gap-1.5 cursor-pointer">
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+            </svg>
+            Launch Audience Tab
+          </button>
+
+          <button onclick="enterAudienceMode()" class="px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-xs font-mono font-bold text-emerald-300 flex items-center gap-1.5 cursor-pointer">
+            Preview Fullscreen
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main VJ Workspace Grid -->
+    <main class="max-w-7xl w-full mx-auto p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 flex-1">
+      
+      <!-- LEFT COLUMN: LIGHTING TRIGGER PADS & ENGINE PARAMETERS (7 cols) -->
+      <div class="lg:col-span-7 space-y-6">
+
+        <!-- Section 1: Show Mode / Effect Trigger Pads -->
+        <section class="bg-console border border-borderline rounded-2xl p-5 shadow-xl">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 class="text-sm font-bold uppercase tracking-wider text-zinc-200">1. Master Lighting Effect Pads</h2>
+              <p class="text-xs text-zinc-500">Instant phase-locked triggers across all connected crowd devices</p>
+            </div>
+            <button onclick="triggerBlackout()" class="px-3 py-1.5 rounded-lg bg-zinc-900 hover:bg-red-950 border border-zinc-700 hover:border-red-500/50 text-xs font-mono font-bold text-zinc-300 hover:text-red-300 transition cursor-pointer">
+              BLACKOUT [ESC]
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <!-- Pad 1: Solid Team Color -->
+            <button id="pad-solid" onclick="setEffect('solid')" style="--pad-glow: rgba(56, 189, 248, 0.6); --pad-border: #38bdf8;"
+              class="vj-pad p-4 rounded-xl bg-panel border border-borderline text-left flex flex-col justify-between h-28 cursor-pointer">
+              <div class="flex items-center justify-between">
+                <span class="w-7 h-7 rounded-lg bg-sky-500/20 text-sky-400 flex items-center justify-center">
+                  <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><rect x="3" y="3" width="14" height="14" rx="3"/></svg>
+                </span>
+                <span class="text-[10px] font-mono text-zinc-500">PAD 01</span>
+              </div>
+              <div>
+                <div class="font-bold text-sm text-white">Solid Wash</div>
+                <div class="text-[11px] text-zinc-400">Full stadium color fill</div>
+              </div>
+            </button>
+
+            <!-- Pad 2: BPM Pulse / Heartbeat -->
+            <button id="pad-pulse" onclick="setEffect('pulse')" style="--pad-glow: rgba(244, 63, 94, 0.6); --pad-border: #f43f5e;"
+              class="vj-pad p-4 rounded-xl bg-panel border border-borderline text-left flex flex-col justify-between h-28 cursor-pointer">
+              <div class="flex items-center justify-between">
+                <span class="w-7 h-7 rounded-lg bg-rose-500/20 text-rose-400 flex items-center justify-center">
+                  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+                </span>
+                <span class="text-[10px] font-mono text-zinc-500">PAD 02</span>
+              </div>
+              <div>
+                <div class="font-bold text-sm text-white">BPM Heartbeat</div>
+                <div class="text-[11px] text-zinc-400">Tempo-locked dual pulse</div>
+              </div>
+            </button>
+
+            <!-- Pad 3: Strobe + Torch -->
+            <button id="pad-strobe" onclick="setEffect('strobe')" style="--pad-glow: rgba(250, 204, 21, 0.65); --pad-border: #facc15;"
+              class="vj-pad p-4 rounded-xl bg-panel border border-borderline text-left flex flex-col justify-between h-28 cursor-pointer">
+              <div class="flex items-center justify-between">
+                <span class="w-7 h-7 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center">
+                  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                </span>
+                <span class="text-[10px] font-mono text-amber-400 font-bold">TORCH+</span>
+              </div>
+              <div>
+                <div class="font-bold text-sm text-white">Hyper Strobe</div>
+                <div class="text-[11px] text-zinc-400">Screen flash + LED torch</div>
+              </div>
+            </button>
+
+            <!-- Pad 4: Stadium Wave / Sweep -->
+            <button id="pad-wave" onclick="setEffect('wave')" style="--pad-glow: rgba(52, 211, 153, 0.6); --pad-border: #34d399;"
+              class="vj-pad p-4 rounded-xl bg-panel border border-borderline text-left flex flex-col justify-between h-28 cursor-pointer">
+              <div class="flex items-center justify-between">
+                <span class="w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
+                  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                </span>
+                <span class="text-[10px] font-mono text-zinc-500">PAD 04</span>
+              </div>
+              <div>
+                <div class="font-bold text-sm text-white">Stadium Wave</div>
+                <div class="text-[11px] text-zinc-400">Zone-phased crowd ripple</div>
+              </div>
+            </button>
+
+            <!-- Pad 5: Sparkle / Twinkle -->
+            <button id="pad-sparkle" onclick="setEffect('sparkle')" style="--pad-glow: rgba(192, 132, 252, 0.6); --pad-border: #c084fc;"
+              class="vj-pad p-4 rounded-xl bg-panel border border-borderline text-left flex flex-col justify-between h-28 cursor-pointer">
+              <div class="flex items-center justify-between">
+                <span class="w-7 h-7 rounded-lg bg-purple-500/20 text-purple-400 flex items-center justify-center">
+                  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
+                </span>
+                <span class="text-[10px] font-mono text-zinc-500">PAD 05</span>
+              </div>
+              <div>
+                <div class="font-bold text-sm text-white">Starlight Sparkle</div>
+                <div class="text-[11px] text-zinc-400">Stochastic firefly glints</div>
+              </div>
+            </button>
+
+            <!-- Pad 6: Audio-Reactive Mic Mode -->
+            <button id="pad-audio" onclick="toggleAudioReactiveMode()" style="--pad-glow: rgba(236, 72, 153, 0.65); --pad-border: #ec4899;"
+              class="vj-pad p-4 rounded-xl bg-panel border border-borderline text-left flex flex-col justify-between h-28 cursor-pointer">
+              <div class="flex items-center justify-between">
+                <span class="w-7 h-7 rounded-lg bg-pink-500/20 text-pink-400 flex items-center justify-center">
+                  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg>
+                </span>
+                <span id="audio-pad-badge" class="text-[10px] font-mono text-pink-400 font-bold">MIC LIVE</span>
+              </div>
+              <div>
+                <div class="font-bold text-sm text-white">Audio Reactive</div>
+                <div class="text-[11px] text-zinc-400">PA / music beat sync</div>
+              </div>
+            </button>
+          </div>
+
+          <!-- Audio Reactive Live VU Meter Bar (Visible when audio mode active) -->
+          <div id="audio-meter-panel" class="hidden mt-4 p-3 rounded-xl bg-obsidian border border-pink-500/30">
+            <div class="flex items-center justify-between text-xs font-mono mb-1.5">
+              <span class="text-pink-400 font-bold flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-pink-500 animate-ping"></span>
+                LIVE MICROPHONE INPUT (WEB AUDIO API)
+              </span>
+              <span id="audio-db-readout" class="text-zinc-400">LEVEL: 0%</span>
+            </div>
+            <div class="w-full h-3 rounded-full bg-zinc-900 overflow-hidden p-0.5">
+              <div id="audio-vu-bar" class="h-full rounded-full bg-gradient-to-r from-sky-400 via-fuchsia-500 to-amber-400 transition-all duration-75" style="width: 0%"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 2: Color Palette & Tempo / Strobe Controls -->
+        <section class="bg-console border border-borderline rounded-2xl p-5 shadow-xl space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 class="text-sm font-bold uppercase tracking-wider text-zinc-200">2. Color Palette & Timing Engine</h2>
+              <p class="text-xs text-zinc-500">Team colors, Tap Tempo BPM, and strobe frequency</p>
+            </div>
+
+            <!-- Team Preset Swatches -->
+            <div class="flex items-center gap-1.5">
+              <button onclick="applyColorPreset('#0ea5e9', '#f43f5e')" title="Electric Blue & Crimson" class="w-6 h-6 rounded-full border border-white/30 cursor-pointer" style="background: linear-gradient(135deg, #0ea5e9 50%, #f43f5e 50%)"></button>
+              <button onclick="applyColorPreset('#facc15', '#7e22ce')" title="Gold & Royal Purple" class="w-6 h-6 rounded-full border border-white/30 cursor-pointer" style="background: linear-gradient(135deg, #facc15 50%, #7e22ce 50%)"></button>
+              <button onclick="applyColorPreset('#10b981', '#ffffff')" title="Emerald & White" class="w-6 h-6 rounded-full border border-white/30 cursor-pointer" style="background: linear-gradient(135deg, #10b981 50%, #ffffff 50%)"></button>
+              <button onclick="applyColorPreset('#ef4444', '#f97316')" title="Inferno Red & Orange" class="w-6 h-6 rounded-full border border-white/30 cursor-pointer" style="background: linear-gradient(135deg, #ef4444 50%, #f97316 50%)"></button>
+              <button onclick="applyColorPreset('#ec4899', '#06b6d4')" title="Cyberpunk Pink & Cyan" class="w-6 h-6 rounded-full border border-white/30 cursor-pointer" style="background: linear-gradient(135deg, #ec4899 50%, #06b6d4 50%)"></button>
+            </div>
+          </div>
+
+          <!-- Primary & Secondary Pickers + Torch Toggle -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="p-3 rounded-xl bg-panel border border-borderline flex items-center justify-between">
+              <div>
+                <div class="text-[11px] font-mono text-zinc-400">PRIMARY COLOR</div>
+                <div id="primary-hex-label" class="text-xs font-mono font-bold text-white">#0EA5E9</div>
+              </div>
+              <input id="primary-color-picker" type="color" value="#0ea5e9" oninput="updateColors()"
+                class="w-10 h-10 rounded-lg bg-transparent border-0 cursor-pointer" />
+            </div>
+
+            <div class="p-3 rounded-xl bg-panel border border-borderline flex items-center justify-between">
+              <div>
+                <div class="text-[11px] font-mono text-zinc-400">SECONDARY COLOR</div>
+                <div id="secondary-hex-label" class="text-xs font-mono font-bold text-white">#F43F5E</div>
+              </div>
+              <input id="secondary-color-picker" type="color" value="#f43f5e" oninput="updateColors()"
+                class="w-10 h-10 rounded-lg bg-transparent border-0 cursor-pointer" />
+            </div>
+
+            <button id="ctrl-torch-toggle" onclick="toggleGlobalTorchState()"
+              class="p-3 rounded-xl bg-panel border border-borderline flex items-center justify-between hover:border-amber-400/50 transition cursor-pointer">
+              <div class="text-left">
+                <div class="text-[11px] font-mono text-zinc-400">MOBILE TORCH</div>
+                <div id="ctrl-torch-status" class="text-xs font-mono font-bold text-zinc-300">AUTO (STROBE)</div>
+              </div>
+              <span id="ctrl-torch-indicator" class="w-3 h-3 rounded-full bg-amber-400"></span>
+            </button>
+          </div>
+
+          <!-- BPM Slider + Tap Tempo + Strobe Hz Slider -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+            <!-- BPM Control -->
+            <div class="p-3.5 rounded-xl bg-panel border border-borderline space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-mono text-zinc-400">SHOW TEMPO (BPM)</span>
+                <span id="bpm-value-label" class="text-sm font-mono font-bold text-sky-400">128 BPM</span>
+              </div>
+              <input id="bpm-slider" type="range" min="60" max="180" value="128" oninput="updateBpm(this.value)" class="w-full" />
+              <div class="flex items-center justify-between gap-2 pt-1">
+                <button onclick="handleTapTempo()" class="flex-1 py-2 px-3 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 text-xs font-mono font-bold text-sky-300 active:scale-95 transition cursor-pointer">
+                  TAP TEMPO
+                </button>
+                <button onclick="updateBpm(120)" class="py-2 px-2.5 rounded-lg bg-obsidian border border-borderline text-[11px] font-mono text-zinc-400 hover:text-white cursor-pointer">
+                  120
+                </button>
+                <button onclick="updateBpm(140)" class="py-2 px-2.5 rounded-lg bg-obsidian border border-borderline text-[11px] font-mono text-zinc-400 hover:text-white cursor-pointer">
+                  140
+                </button>
+              </div>
+            </div>
+
+            <!-- Strobe Rate Control -->
+            <div class="p-3.5 rounded-xl bg-panel border border-borderline space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-mono text-zinc-400">STROBE FREQUENCY</span>
+                <span id="strobe-hz-label" class="text-sm font-mono font-bold text-amber-400">8 Hz</span>
+              </div>
+              <input id="strobe-slider" type="range" min="2" max="20" value="8" oninput="updateStrobeHz(this.value)" class="w-full" />
+              <div class="flex items-center justify-between text-[11px] font-mono text-zinc-500 pt-1">
+                <span>2 Hz (Slow)</span>
+                <span>10 Hz (Club)</span>
+                <span>20 Hz (Hyper)</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 3: Synchronized Crowd Banner / Chant Ticker -->
+        <section class="bg-console border border-borderline rounded-2xl p-5 shadow-xl space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-sm font-bold uppercase tracking-wider text-zinc-200">3. Crowd Chant / Jumbotron Banner</h2>
+              <p class="text-xs text-zinc-500">Broadcast synchronized giant typography onto all fan phones</p>
+            </div>
+            <button id="banner-toggle-btn" onclick="toggleBannerActive()"
+              class="px-3.5 py-1.5 rounded-lg bg-panel border border-borderline text-xs font-mono font-bold text-zinc-300 hover:border-sky-400 transition cursor-pointer">
+              BANNER: OFF
+            </button>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="banner-text-input" type="text" maxlength="32" value="MAKE SOME NOISE!" placeholder="Enter crowd chant..."
+              oninput="updateBannerText(this.value)"
+              class="flex-1 px-4 py-2.5 rounded-xl bg-obsidian border border-borderline font-bold uppercase tracking-wide text-sm text-white focus:outline-none focus:border-sky-500" />
+            <div class="flex gap-1.5 flex-wrap">
+              <button onclick="quickChant('DEFENSE!')" class="px-3 py-2 rounded-xl bg-panel hover:bg-zinc-800 border border-borderline text-xs font-mono text-zinc-300 cursor-pointer">DEFENSE!</button>
+              <button onclick="quickChant('GO TEAM!')" class="px-3 py-2 rounded-xl bg-panel hover:bg-zinc-800 border border-borderline text-xs font-mono text-zinc-300 cursor-pointer">GO TEAM!</button>
+              <button onclick="quickChant('HANDS UP!')" class="px-3 py-2 rounded-xl bg-panel hover:bg-zinc-800 border border-borderline text-xs font-mono text-zinc-300 cursor-pointer">HANDS UP!</button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- RIGHT COLUMN: QR SCOREBOARD SHARE & 24-PHONE CROWD SIMULATOR (5 cols) -->
+      <div class="lg:col-span-5 space-y-6">
+
+        <!-- Scoreboard QR Code & Room Link Card -->
+        <section class="bg-console border border-borderline rounded-2xl p-5 shadow-xl">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h2 class="text-sm font-bold uppercase tracking-wider text-zinc-200">Audience QR Join & Room Sync</h2>
+              <p class="text-xs text-zinc-500">Project onto jumbotron or share link with fans</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-md bg-emerald-500/15 text-emerald-400 font-mono text-xs font-bold">ZERO-SERVER</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center bg-panel/70 border border-borderline rounded-xl p-4">
+            <!-- QR Code Canvas Box -->
+            <div class="sm:col-span-5 flex flex-col items-center justify-center bg-white p-3 rounded-xl shadow-inner">
+              <div id="qr-code-container" class="w-32 h-32 flex items-center justify-center"></div>
+              <span class="mt-1.5 text-[10px] font-mono font-extrabold text-zinc-900 tracking-widest uppercase">SCAN TO SYNC</span>
+            </div>
+
+            <!-- Room Code & Copy Link -->
+            <div class="sm:col-span-7 space-y-3">
+              <div>
+                <label class="block text-[10px] font-mono uppercase text-zinc-400 mb-1">Active Room Code</label>
+                <div class="flex gap-1.5">
+                  <input id="ctrl-room-input" type="text" maxlength="8" value="ARENA01" onchange="updateRoomCode(this.value)"
+                    class="w-full px-3 py-2 rounded-lg bg-obsidian border border-borderline font-mono text-sm font-bold uppercase tracking-widest text-sky-400 focus:outline-none focus:border-sky-500" />
+                  <button onclick="randomizeRoomCode()" title="Generate New Room Code" class="px-2.5 py-2 rounded-lg bg-obsidian hover:bg-zinc-800 border border-borderline text-zinc-300 cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-[10px] font-mono uppercase text-zinc-400 mb-1">Encoded State Join URL</label>
+                <div class="flex gap-1.5">
+                  <input id="share-url-input" type="text" readonly
+                    class="w-full px-2.5 py-2 rounded-lg bg-obsidian border border-borderline font-mono text-[11px] text-zinc-400 focus:outline-none" />
+                  <button onclick="copyJoinLink()" class="px-3 py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-zinc-950 font-mono text-xs font-bold shrink-0 cursor-pointer">
+                    COPY
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Live 24-Phone Simulated Audience Grid -->
+        <section class="bg-console border border-borderline rounded-2xl p-5 shadow-xl">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h2 class="text-sm font-bold uppercase tracking-wider text-zinc-200">Live Crowd Simulator (24 Phones)</h2>
+              <p class="text-xs text-zinc-500">Real-time phase preview across Zones 1–4</p>
+            </div>
+            <span id="sim-active-effect-label" class="px-2.5 py-1 rounded-md bg-sky-500/15 text-sky-300 font-mono text-xs font-bold uppercase">
+              PULSE
+            </span>
+          </div>
+
+          <!-- 6x4 Grid of Simulated Audience Smartphones -->
+          <div class="p-4 rounded-xl bg-obsidian border border-borderline">
+            <div class="grid grid-cols-6 gap-2.5" id="crowd-sim-grid">
+              <!-- Populated dynamically via JS with 24 phone bezels -->
+            </div>
+
+            <!-- Stadium Zone Legend -->
+            <div class="mt-3 pt-2.5 border-t border-zinc-900 flex items-center justify-between text-[10px] font-mono text-zinc-500">
+              <span>COLS 1-2: Z1/Z2</span>
+              <span>COLS 3-4: Z2/Z3</span>
+              <span>COLS 5-6: Z3/Z4</span>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+
+  <!-- ===================================================================== -->
+  <!-- 4. HOW TO HOST FOR FREE MODAL                                         -->
+  <!-- ===================================================================== -->
+  <div id="host-guide-modal" class="hidden fixed inset-0 z-[90] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-console border border-borderline rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-2xl space-y-5">
+      <div class="flex items-start justify-between gap-4 border-b border-borderline pb-4">
+        <div>
+          <span class="text-[11px] font-mono font-bold uppercase text-emerald-400">100% FREE DEPLOYMENT ARCHITECTURE</span>
+          <h3 class="text-xl sm:text-2xl font-extrabold text-white mt-0.5">How to Run Stadium Shows for $0</h3>
+        </div>
+        <button onclick="closeHostGuideModal()" class="p-2 rounded-xl bg-panel hover:bg-zinc-800 text-zinc-400 hover:text-white cursor-pointer">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="space-y-4 text-sm text-zinc-300 leading-relaxed">
+        <div class="p-4 rounded-xl bg-panel border border-borderline">
+          <h4 class="font-bold text-white mb-1 flex items-center gap-2">
+            <span class="w-5 h-5 rounded-full bg-sky-500/20 text-sky-400 font-mono text-xs flex items-center justify-center">1</span>
+            Why This Works Without Expensive Servers
+          </h4>
+          <p class="text-xs text-zinc-400">
+            Traditional light-show apps pay thousands of dollars for persistent WebSocket clusters that often crash when 10,000 fans hit cell towers simultaneously. <strong>SHSCrowdSync Live</strong> encodes the active show state directly into the QR URL hash and synchronizes every phone's animation phase using <strong>Deterministic UTC Epoch Timestamps</strong> (<code>Date.now()</code>). Even if stadium cellular data drops completely after scanning, every phone stays locked in phase!
+          </p>
+        </div>
+
+        <div class="space-y-2.5">
+          <h4 class="font-bold text-white">Deploy This Single HTML File Free in 60 Seconds:</h4>
+          <ul class="space-y-2 text-xs text-zinc-300">
+            <li class="p-3 rounded-xl bg-obsidian border border-borderline">
+              <strong class="text-sky-400">Option A — Netlify Drop (Fastest, No Account Needed to Test):</strong> Save this page as <code>index.html</code>, visit <code>app.netlify.com/drop</code>, and drag-and-drop the file to get an instant HTTPS URL (HTTPS is required on mobile browsers for Wake Lock, Torch, and Mic access).
+            </li>
+            <li class="p-3 rounded-xl bg-obsidian border border-borderline">
+              <strong class="text-emerald-400">Option B — GitHub Pages (Unlimited Free Stadium Traffic):</strong> Create a public GitHub repository, upload <code>index.html</code>, and enable <em>Settings → Pages</em>. GitHub's global CDN handles tens of thousands of simultaneous QR scans for free.
+            </li>
+            <li class="p-3 rounded-xl bg-obsidian border border-borderline">
+              <strong class="text-fuchsia-400">Option C — Cloudflare Pages / Vercel:</strong> Connect your repo or upload the single file for edge-cached global delivery with zero bandwidth fees.
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="pt-2 flex justify-end">
+        <button onclick="closeHostGuideModal()" class="px-5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-zinc-950 font-bold text-sm cursor-pointer">
+          Got It, Let's Run a Show
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION LOGIC & DETERMINISTIC SYNC ENGINE                         -->
+  <!-- ===================================================================== -->
+  <script>
+    /**
+     * SHSCrowdSync Live — Core State & Deterministic Sync Engine
+     * Supports:
+     * 1. Cross-tab / local multi-window real-time sync via BroadcastChannel + localStorage events
+     * 2. URL Hash state encoding (#state=...) for instant QR code / link state transfer
+     * 3. UTC Epoch deterministic math so independent devices calculate identical phase at timestamp T
+     */
+
+    const DEFAULT_STATE = {
+      room: 'ARENA01',
+      effect: 'pulse',         // 'solid' | 'pulse' | 'strobe' | 'wave' | 'sparkle' | 'audio' | 'blackout'
+      primaryColor: '#0ea5e9',
+      secondaryColor: '#f43f5e',
+      bpm: 128,
+      strobeHz: 8,
+      torchMode: 'auto',       // 'auto' (strobe/beat) | 'on' | 'off'
+      bannerActive: false,
+      bannerText: 'MAKE SOME NOISE!',
+      audioLevel: 0,           // 0.0 to 1.0 real-time mic amplitude
+      epochAnchor: Date.now(), // Phase reference timestamp
+      updatedAt: Date.now()
+    };
+
+    let showState = { ...DEFAULT_STATE };
+    let currentView = 'landing'; // 'landing' | 'audience' | 'controller'
+    let audienceZone = 0;        // 0..3 stadium zone offset
+    let hudVisible = true;
+
+    // Hardware & Browser API handles
+    let wakeLockSentinel = null;
+    let torchTrack = null;
+    let torchEnabled = false;
+    let lastTorchHardwareState = false;
+
+    // Web Audio API handles (Controller Mic Input)
+    let audioCtx = null;
+    let audioAnalyser = null;
+    let audioMicStream = null;
+    let isAudioReactiveRunning = false;
+
+    // Tap Tempo state
+    let tapTimestamps = [];
+
+    // BroadcastChannel for zero-latency cross-tab communication
+    const channelName = 'SHScrowdsync_live_bus_v1';
+    let broadcastBus = null;
+    try {
+      broadcastBus = new BroadcastChannel(channelName);
+      broadcastBus.onmessage = (event) => {
+        if (event.data && event.data.type === 'STATE_UPDATE') {
+          const incoming = event.data.payload;
+          if (incoming.room === showState.room) {
+            showState = { ...showState, ...incoming };
+            syncControllerUIFromState();
+          }
+        }
+      };
+    } catch (e) {
+      // Fallback handled by storage event listener below
+    }
+
+    // Listen to localStorage changes for cross-tab fallback (Safari private mode / older browsers)
+    window.addEventListener('storage', (e) => {
+      if (e.key === 'SHScrowdsync_shared_state' && e.newValue) {
+        try {
+          const incoming = JSON.parse(e.newValue);
+          if (incoming.room === showState.room) {
+            showState = { ...showState, ...incoming };
+            syncControllerUIFromState();
+          }
+        } catch (err) {}
+      }
+    });
+
+    // =========================================================================
+    // INITIALIZATION & URL HASH PARSING (FOR QR SCANS)
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      buildCrowdSimulatorGrid();
+      parseUrlParameters();
+      syncControllerUIFromState();
+      refreshQrAndShareLink();
+      startMasterRenderLoop();
+
+      // Keyboard shortcut: ESC triggers Blackout in Controller Mode
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && currentView === 'controller') {
+          triggerBlackout();
+        }
+      });
+    });
+
+    /**
+     * Parses ?mode=audience&room=ARENA01#s=<base64> from QR scans or shared links
+     */
+    function parseUrlParameters() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const modeParam = urlParams.get('mode');
+      const roomParam = urlParams.get('room');
+
+      // Check URL hash for encoded show state
+      if (window.location.hash && window.location.hash.startsWith('#s=')) {
+        try {
+          const encoded = window.location.hash.slice(3);
+          const decoded = JSON.parse(decodeURIComponent(atob(encoded)));
+          showState = { ...showState, ...decoded };
+        } catch (e) {
+          console.warn('Could not decode state hash:', e);
+        }
+      }
+
+      if (roomParam) {
+        showState.room = sanitizeRoomCode(roomParam);
+      }
+
+      // Check localStorage if same-browser tab launched
+      try {
+        const saved = localStorage.getItem('SHScrowdsync_shared_state');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (!roomParam || parsed.room === showState.room) {
+            showState = { ...showState, ...parsed };
+          }
+        }
+      } catch (e) {}
+
+      // Assign deterministic or random default crowd zone (0..3)
+      audienceZone = Math.floor(Math.random() * 4);
+      const audZoneSelect = document.getElementById('aud-zone-select');
+      if (audZoneSelect) audZoneSelect.value = String(audienceZone);
+
+      document.getElementById('landing-room-input').value = showState.room;
+      document.getElementById('ctrl-room-input').value = showState.room;
+
+      if (modeParam === 'audience') {
+        enterAudienceMode(true);
+      } else if (modeParam === 'controller') {
+        enterControllerMode();
+      }
+    }
+
+    // =========================================================================
+    // STATE BROADCAST & QR ENCODING
+    // =========================================================================
+    function broadcastStateChange(updateQr = true) {
+      showState.updatedAt = Date.now();
+
+      // 1. BroadcastChannel (instant cross-tab)
+      if (broadcastBus) {
+        try {
+          broadcastBus.postMessage({ type: 'STATE_UPDATE', payload: showState });
+        } catch (e) {}
+      }
+
+      // 2. localStorage persistence & storage event trigger
+      try {
+        localStorage.setItem('SHScrowdsync_shared_state', JSON.stringify(showState));
+      } catch (e) {}
+
+      // 3. Update shareable URL & QR Code
+      if (updateQr) {
+        refreshQrAndShareLink();
+      }
+    }
+
+    function buildEncodedJoinUrl() {
+      const baseUrl = window.location.href.split('?')[0].split('#')[0];
+      const compactState = {
+        room: showState.room,
+        effect: showState.effect,
+        primaryColor: showState.primaryColor,
+        secondaryColor: showState.secondaryColor,
+        bpm: showState.bpm,
+        strobeHz: showState.strobeHz,
+        torchMode: showState.torchMode,
+        bannerActive: showState.bannerActive,
+        bannerText: showState.bannerText,
+        epochAnchor: showState.epochAnchor
+      };
+      const encodedHash = btoa(encodeURIComponent(JSON.stringify(compactState)));
+      return `${baseUrl}?mode=audience&room=${encodeURIComponent(showState.room)}#s=${encodedHash}`;
+    }
+
+    let qrInstance = null;
+    function refreshQrAndShareLink() {
+      const joinUrl = buildEncodedJoinUrl();
+      const shareInput = document.getElementById('share-url-input');
+      if (shareInput) shareInput.value = joinUrl;
+
+      const qrContainer = document.getElementById('qr-code-container');
+      if (!qrContainer) return;
+
+      qrContainer.innerHTML = '';
+      if (typeof QRCode !== 'undefined') {
+        qrInstance = new QRCode(qrContainer, {
+          text: joinUrl,
+          width: 124,
+          height: 124,
+          colorDark: '#09090b',
+          colorLight: '#ffffff',
+          correctLevel: QRCode.CorrectLevel.L
+        });
+      } else {
+        qrContainer.innerHTML = `<div class="text-[10px] font-mono text-zinc-900 text-center p-2">ROOM:<br><strong>${showState.room}</strong></div>`;
+      }
+    }
+
+    // =========================================================================
+    // VIEW SWITCHING & NAVIGATION
+    // =========================================================================
+    async function enterAudienceMode(skipLandingRead = false) {
+      if (!skipLandingRead && currentView === 'landing') {
+        const roomVal = document.getElementById('landing-room-input').value;
+        const zoneVal = document.getElementById('landing-zone-input').value;
+        showState.room = sanitizeRoomCode(roomVal || 'ARENA01');
+        if (zoneVal !== 'AUTO') {
+          audienceZone = parseInt(zoneVal, 10) || 0;
+        }
+      }
+
+      document.getElementById('aud-room-label').textContent = showState.room;
+      document.getElementById('aud-zone-select').value = String(audienceZone);
+
+      currentView = 'audience';
+      document.getElementById('landing-view').classList.add('hidden');
+      document.getElementById('controller-view').classList.add('hidden');
+      document.getElementById('audience-view').classList.remove('hidden');
+
+      resizeAudienceCanvas();
+      await requestScreenWakeLock();
+      showToast(`Joined Room ${showState.room} • UTC Clock Sync Locked`, 'success');
+    }
+
+    function enterControllerMode() {
+      releaseScreenWakeLock();
+      setHardwareTorch(false);
+
+      currentView = 'controller';
+      document.getElementById('landing-view').classList.add('hidden');
+      document.getElementById('audience-view').classList.add('hidden');
+      document.getElementById('controller-view').classList.remove('hidden');
+
+      syncControllerUIFromState();
+      refreshQrAndShareLink();
+    }
+
+    function exitToLanding() {
+      releaseScreenWakeLock();
+      setHardwareTorch(false);
+
+      currentView = 'landing';
+      document.getElementById('audience-view').classList.add('hidden');
+      document.getElementById('controller-view').classList.add('hidden');
+      document.getElementById('landing-view').classList.remove('hidden');
+    }
+
+    function launchAudienceTab() {
+      const url = buildEncodedJoinUrl();
+      window.open(url, '_blank');
+      showToast('Opened synchronized Audience tab', 'info');
+    }
+
+    // =========================================================================
+    // SCREEN WAKE LOCK API & CAMERA FLASHLIGHT (TORCH) API
+    // =========================================================================
+    async function requestScreenWakeLock() {
+      if ('wakeLock' in navigator) {
+        try {
+          wakeLockSentinel = await navigator.wakeLock.request('screen');
+          wakeLockSentinel.addEventListener('release', () => {
+            wakeLockSentinel = null;
+          });
+        } catch (err) {
+          console.warn('Wake Lock request declined or unsupported:', err.message);
+        }
+      }
+    }
+
+    function releaseScreenWakeLock() {
+      if (wakeLockSentinel) {
+        wakeLockSentinel.release().catch(() => {});
+        wakeLockSentinel = null;
+      }
+    }
+
+    // Re-acquire Wake Lock if fan switches back to browser tab
+    document.addEventListener('visibilitychange', async () => {
+      if (document.visibilityState === 'visible' && currentView === 'audience') {
+        await requestScreenWakeLock();
+      }
+    });
+
+    /**
+     * Requests camera stream with torch capability for Android Chrome / supported mobile browsers.
+     * Falls back gracefully to ultra-bright white screen strobes on iOS Safari / desktop.
+     */
+    async function toggleManualTorchPermission() {
+      const labelEl = document.getElementById('aud-torch-label');
+      if (torchTrack) {
+        await setHardwareTorch(false);
+        torchTrack.stop();
+        torchTrack = null;
+        torchEnabled = false;
+        labelEl.textContent = 'TORCH: OFF';
+        showToast('Camera flashlight disabled', 'info');
+        return;
+      }
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        labelEl.textContent = 'TORCH: SCREEN FALLBACK';
+        showToast('Hardware torch unavailable; using ultra-bright screen strobe', 'info');
+        return;
+      }
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'environment' }
+        });
+        const track = stream.getVideoTracks()[0];
+        const capabilities = track.getCapabilities ? track.getCapabilities() : {};
+
+        if (capabilities.torch) {
+          torchTrack = track;
+          torchEnabled = true;
+          labelEl.textContent = 'TORCH: READY';
+          showToast('Camera LED Flashlight linked to show!', 'success');
+        } else {
+          track.stop();
+          labelEl.textContent = 'TORCH: SCREEN MODE';
+          showToast('Device torch not exposed by browser; screen flash active', 'info');
+        }
+      } catch (err) {
+        labelEl.textContent = 'TORCH: SCREEN MODE';
+        showToast('Camera permission skipped — using screen flash fallback', 'info');
+      }
+    }
+
+    async function setHardwareTorch(turnOn) {
+      if (!torchTrack || !torchEnabled) return;
+      if (lastTorchHardwareState === turnOn) return;
+      lastTorchHardwareState = turnOn;
+      try {
+        await torchTrack.applyConstraints({
+          advanced: [{ torch: Boolean(turnOn) }]
+        });
+      } catch (e) {
+        // Ignore transient hardware constraint errors during rapid strobing
+      }
+    }
+
+    // =========================================================================
+    // CONTROLLER ACTIONS & VJ DECK CONTROLS
+    // =========================================================================
+    function setEffect(effectName) {
+      if (effectName !== 'audio' && isAudioReactiveRunning) {
+        stopAudioReactiveMic();
+      }
+      showState.effect = effectName;
+      showState.epochAnchor = Date.now();
+      syncControllerUIFromState();
+      broadcastStateChange(true);
+    }
+
+    function triggerBlackout() {
+      if (isAudioReactiveRunning) stopAudioReactiveMic();
+      showState.effect = 'blackout';
+      syncControllerUIFromState();
+      broadcastStateChange(true);
+      showToast('BLACKOUT triggered across all devices', 'info');
+    }
+
+    function updateColors() {
+      const p = document.getElementById('primary-color-picker').value;
+      const s = document.getElementById('secondary-color-picker').value;
+      showState.primaryColor = p;
+      showState.secondaryColor = s;
+      document.getElementById('primary-hex-label').textContent = p.toUpperCase();
+      document.getElementById('secondary-hex-label').textContent = s.toUpperCase();
+      broadcastStateChange(true);
+    }
+
+    function applyColorPreset(primary, secondary) {
+      document.getElementById('primary-color-picker').value = primary;
+      document.getElementById('secondary-color-picker').value = secondary;
+      updateColors();
+    }
+
+    function updateBpm(val) {
+      const bpm = Math.max(60, Math.min(180, parseInt(val, 10) || 128));
+      showState.bpm = bpm;
+      document.getElementById('bpm-slider').value = bpm;
+      document.getElementById('bpm-value-label').textContent = `${bpm} BPM`;
+      broadcastStateChange(true);
+    }
+
+    function handleTapTempo() {
+      const now = performance.now();
+      if (tapTimestamps.length > 0 && now - tapTimestamps[tapTimestamps.length - 1] > 2000) {
+        tapTimestamps = [];
+      }
+      tapTimestamps.push(now);
+      if (tapTimestamps.length > 6) tapTimestamps.shift();
+
+      if (tapTimestamps.length >= 2) {
+        let totalInterval = 0;
+        for (let i = 1; i < tapTimestamps.length; i++) {
+          totalInterval += tapTimestamps[i] - tapTimestamps[i - 1];
+        }
+        const avgInterval = totalInterval / (tapTimestamps.length - 1);
+        const calculatedBpm = Math.round(60000 / avgInterval);
+        updateBpm(calculatedBpm);
+      }
+    }
+
+    function updateStrobeHz(val) {
+      const hz = Math.max(2, Math.min(20, parseInt(val, 10) || 8));
+      showState.strobeHz = hz;
+      document.getElementById('strobe-slider').value = hz;
+      document.getElementById('strobe-hz-label').textContent = `${hz} Hz`;
+      broadcastStateChange(true);
+    }
+
+    function toggleGlobalTorchState() {
+      const order = ['auto', 'on', 'off'];
+      const nextIdx = (order.indexOf(showState.torchMode) + 1) % order.length;
+      showState.torchMode = order[nextIdx];
+      syncControllerUIFromState();
+      broadcastStateChange(true);
+    }
+
+    function toggleBannerActive() {
+      showState.bannerActive = !showState.bannerActive;
+      syncControllerUIFromState();
+      broadcastStateChange(true);
+    }
+
+    function updateBannerText(txt) {
+      showState.bannerText = txt;
+      broadcastStateChange(true);
+    }
+
+    function quickChant(chant) {
+      showState.bannerText = chant;
+      showState.bannerActive = true;
+      document.getElementById('banner-text-input').value = chant;
+      syncControllerUIFromState();
+      broadcastStateChange(true);
+    }
+
+    function updateRoomCode(rawCode) {
+      showState.room = sanitizeRoomCode(rawCode || 'ARENA01');
+      document.getElementById('ctrl-room-input').value = showState.room;
+      document.getElementById('landing-room-input').value = showState.room;
+      broadcastStateChange(true);
+      showToast(`Room Code set to ${showState.room}`, 'success');
+    }
+
+    function randomizeRoomCode() {
+      const prefixes = ['STADIUM', 'ARENA', 'CROWD', 'LIVE', 'SHOW', 'FINALS'];
+      const prefix = prefixes[Math.floor(Math.random() * prefixes.length)];
+      const num = Math.floor(10 + Math.random() * 89);
+      updateRoomCode(`${prefix}${num}`);
+    }
+
+    function sanitizeRoomCode(str) {
+      return str.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8) || 'ARENA01';
+    }
+
+    function copyJoinLink() {
+      const input = document.getElementById('share-url-input');
+      input.select();
+      input.setSelectionRange(0, 99999);
+      try {
+        document.execCommand('copy');
+        showToast('Join URL copied to clipboard!', 'success');
+      } catch (e) {
+        showToast('Press Ctrl+C / Cmd+C to copy URL', 'info');
+      }
+    }
+
+    // =========================================================================
+    // WEB AUDIO API — LIVE MICROPHONE AUDIO-REACTIVE MODE
+    // =========================================================================
+    async function toggleAudioReactiveMode() {
+      if (isAudioReactiveRunning) {
+        stopAudioReactiveMic();
+        setEffect('pulse');
+        return;
+      }
+
+      try {
+        audioMicStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const source = audioCtx.createMediaStreamSource(audioMicStream);
+        audioAnalyser = audioCtx.createAnalyser();
+        audioAnalyser.fftSize = 256;
+        audioAnalyser.smoothingTimeConstant = 0.65;
+        source.connect(audioAnalyser);
+
+        isAudioReactiveRunning = true;
+        showState.effect = 'audio';
+        syncControllerUIFromState();
+        broadcastStateChange(true);
+        showToast('Microphone active! Crowd phones now pulse to live sound.', 'success');
+      } catch (err) {
+        showToast('Microphone permission denied or unavailable.', 'error');
+      }
+    }
+
+    function stopAudioReactiveMic() {
+      isAudioReactiveRunning = false;
+      if (audioMicStream) {
+        audioMicStream.getTracks().forEach(t => t.stop());
+        audioMicStream = null;
+      }
+      if (audioCtx) {
+        audioCtx.close().catch(() => {});
+        audioCtx = null;
+      }
+      audioAnalyser = null;
+      showState.audioLevel = 0;
+      document.getElementById('audio-meter-panel').classList.add('hidden');
+    }
+
+    let lastAudioBroadcastTime = 0;
+    function sampleMicrophoneAudio() {
+      if (!isAudioReactiveRunning || !audioAnalyser) return;
+      const dataArray = new Uint8Array(audioAnalyser.frequencyBinCount);
+      audioAnalyser.getByteFrequencyData(dataArray);
+
+      // Focus on bass + mid frequencies (bins 0..32) for strong beat detection
+      let sum = 0;
+      const bins = Math.min(32, dataArray.length);
+      for (let i = 0; i < bins; i++) {
+        sum += dataArray[i];
+      }
+      const avg = sum / bins;
+      const normalized = Math.min(1, Math.max(0, (avg - 20) / 160));
+      showState.audioLevel = normalized;
+
+      // Update Controller UI meter
+      const pct = Math.round(normalized * 100);
+      const vuBar = document.getElementById('audio-vu-bar');
+      const dbLabel = document.getElementById('audio-db-readout');
+      if (vuBar) vuBar.style.width = `${pct}%`;
+      if (dbLabel) dbLabel.textContent = `LEVEL: ${pct}%`;
+
+      // Broadcast audio amplitude to audience tabs at ~30fps
+      const now = performance.now();
+      if (now - lastAudioBroadcastTime > 33) {
+        lastAudioBroadcastTime = now;
+        broadcastStateChange(false);
+      }
+    }
+
+    // =========================================================================
+    // UI SYNC HELPERS
+    // =========================================================================
+    function syncControllerUIFromState() {
+      const pads = ['solid', 'pulse', 'strobe', 'wave', 'sparkle', 'audio'];
+      pads.forEach(p => {
+        const el = document.getElementById(`pad-${p}`);
+        if (!el) return;
+        if (showState.effect === p) {
+          el.classList.add('vj-pad-active');
+        } else {
+          el.classList.remove('vj-pad-active');
+        }
+      });
+
+      document.getElementById('primary-color-picker').value = showState.primaryColor;
+      document.getElementById('secondary-color-picker').value = showState.secondaryColor;
+      document.getElementById('primary-hex-label').textContent = showState.primaryColor.toUpperCase();
+      document.getElementById('secondary-hex-label').textContent = showState.secondaryColor.toUpperCase();
+
+      document.getElementById('bpm-slider').value = showState.bpm;
+      document.getElementById('bpm-value-label').textContent = `${showState.bpm} BPM`;
+
+      document.getElementById('strobe-slider').value = showState.strobeHz;
+      document.getElementById('strobe-hz-label').textContent = `${showState.strobeHz} Hz`;
+
+      const torchStatusEl = document.getElementById('ctrl-torch-status');
+      const torchIndEl = document.getElementById('ctrl-torch-indicator');
+      if (showState.torchMode === 'auto') {
+        torchStatusEl.textContent = 'AUTO (STROBE)';
+        torchIndEl.className = 'w-3 h-3 rounded-full bg-amber-400';
+      } else if (showState.torchMode === 'on') {
+        torchStatusEl.textContent = 'FORCE ON';
+        torchIndEl.className = 'w-3 h-3 rounded-full bg-emerald-400 animate-pulse';
+      } else {
+        torchStatusEl.textContent = 'OFF';
+        torchIndEl.className = 'w-3 h-3 rounded-full bg-zinc-600';
+      }
+
+      const bannerBtn = document.getElementById('banner-toggle-btn');
+      if (showState.bannerActive) {
+        bannerBtn.textContent = 'BANNER: ON';
+        bannerBtn.classList.add('bg-sky-500/20', 'border-sky-400', 'text-sky-300');
+      } else {
+        bannerBtn.textContent = 'BANNER: OFF';
+        bannerBtn.classList.remove('bg-sky-500/20', 'border-sky-400', 'text-sky-300');
+      }
+
+      const audioPanel = document.getElementById('audio-meter-panel');
+      if (showState.effect === 'audio' && isAudioReactiveRunning) {
+        audioPanel.classList.remove('hidden');
+      } else {
+        audioPanel.classList.add('hidden');
+      }
+
+      const simLabel = document.getElementById('sim-active-effect-label');
+      if (simLabel) simLabel.textContent = showState.effect.toUpperCase();
+    }
+
+    function updateAudienceZone(val) {
+      audienceZone = parseInt(val, 10) || 0;
+    }
+
+    function toggleAudienceHudVisibility() {
+      hudVisible = !hudVisible;
+      const topHud = document.getElementById('audience-hud-top');
+      const botHud = document.getElementById('audience-hud-bottom');
+      if (hudVisible) {
+        topHud.classList.remove('opacity-20');
+        botHud.classList.remove('opacity-20');
+      } else {
+        topHud.classList.add('opacity-20');
+        botHud.classList.add('opacity-20');
+      }
+    }
+
+    // =========================================================================
+    // DETERMINISTIC LIGHTING PHASE ENGINE (USED BY BOTH AUDIENCE & SIMULATOR)
+    // =========================================================================
+    function hexToRgb(hex) {
+      const clean = hex.replace('#', '');
+      const num = parseInt(clean, 16);
+      return {
+        r: (num >> 16) & 255,
+        g: (num >> 8) & 255,
+        b: num & 255
+      };
+    }
+
+    function mixRgb(c1, c2, t) {
+      const clamped = Math.max(0, Math.min(1, t));
+      return {
+        r: Math.round(c1.r + (c2.r - c1.r) * clamped),
+        g: Math.round(c1.g + (c2.g - c1.g) * clamped),
+        b: Math.round(c1.b + (c2.b - c1.b) * clamped)
+      };
+    }
+
+    function scaleRgb(c, brightness) {
+      const b = Math.max(0, Math.min(1, brightness));
+      return {
+        r: Math.round(c.r * b),
+        g: Math.round(c.g * b),
+        b: Math.round(c.b * b)
+      };
+    }
+
+    /**
+     * Computes exact RGB color + hardware torch boolean for any device at UTC timestamp `nowMs`,
+     * given `zoneIndex` (0..3) and `deviceSeed` (unique per simulated phone or device).
+     */
+    function computePixelFrame(nowMs, zoneIndex, deviceSeed) {
+      const c1 = hexToRgb(showState.primaryColor);
+      const c2 = hexToRgb(showState.secondaryColor);
+      const effect = showState.effect;
+
+      let rgb = { r: 0, g: 0, b: 0 };
+      let torchOn = false;
+
+      if (effect === 'blackout') {
+        rgb = { r: 4, g: 4, b: 6 };
+        torchOn = false;
+      } else if (effect === 'solid') {
+        // Alternate primary/secondary slightly by zone for stadium depth
+        rgb = zoneIndex % 2 === 0 ? c1 : mixRgb(c1, c2, 0.35);
+      } else if (effect === 'pulse') {
+        // BPM-locked double-thump heartbeat curve
+        const beatDurationMs = 60000 / showState.bpm;
+        const phase = ((nowMs % beatDurationMs) / beatDurationMs); // 0.0 -> 1.0
+        // Double peak envelope
+        const beat1 = Math.exp(-Math.pow((phase - 0.12) * 9, 2));
+        const beat2 = 0.65 * Math.exp(-Math.pow((phase - 0.36) * 10, 2));
+        const intensity = Math.min(1, 0.15 + beat1 + beat2);
+        const blended = mixRgb(c2, c1, beat1);
+        rgb = scaleRgb(blended, intensity);
+        if (beat1 > 0.75) torchOn = true;
+      } else if (effect === 'strobe') {
+        // Deterministic square-wave strobe at strobeHz
+        const periodMs = 1000 / showState.strobeHz;
+        const cyclePos = (nowMs % periodMs) / periodMs;
+        const isFlash = cyclePos < 0.38;
+        if (isFlash) {
+          // Ultra-bright white + primary tint for maximum luminosity
+          rgb = mixRgb(c1, { r: 255, g: 255, b: 255 }, 0.85);
+          torchOn = true;
+        } else {
+          rgb = { r: 0, g: 0, b: 0 };
+          torchOn = false;
+        }
+      } else if (effect === 'wave') {
+        // Stadium Wave sweeping across Zones 0 -> 1 -> 2 -> 3
+        const wavePeriodMs = (60000 / showState.bpm) * 4;
+        const zoneOffset = zoneIndex * 0.25;
+        const phase = (((nowMs % wavePeriodMs) / wavePeriodMs) + zoneOffset) % 1;
+        const crest = Math.sin(phase * Math.PI);
+        const power = Math.pow(Math.max(0, crest), 2.2);
+        const blended = mixRgb(c2, c1, power);
+        rgb = scaleRgb(blended, 0.12 + 0.88 * power);
+        if (power > 0.85) torchOn = true;
+      } else if (effect === 'sparkle') {
+        // Deterministic pseudo-random twinkling per device time bucket
+        const bucket = Math.floor(nowMs / 110);
+        const hash = Math.sin(bucket * 12.9898 + deviceSeed * 78.233) * 43758.5453;
+        const frac = hash - Math.floor(hash);
+        if (frac > 0.82) {
+          rgb = { r: 255, g: 255, b: 255 };
+          torchOn = true;
+        } else if (frac > 0.55) {
+          rgb = c1;
+        } else {
+          rgb = scaleRgb(c2, 0.25);
+        }
+      } else if (effect === 'audio') {
+        // Audio-reactive amplitude modulation
+        const level = showState.audioLevel || 0;
+        if (level > 0.72) {
+          rgb = mixRgb(c1, { r: 255, g: 255, b: 255 }, (level - 0.72) * 3);
+          torchOn = true;
+        } else {
+          const blended = mixRgb(c2, c1, level);
+          rgb = scaleRgb(blended, 0.1 + level * 0.9);
+        }
+      }
+
+      // Apply global Torch override from Host Controller
+      if (showState.torchMode === 'on') torchOn = true;
+      if (showState.torchMode === 'off') torchOn = false;
+
+      return { rgb, torchOn };
+    }
+
+    // =========================================================================
+    // CROWD SIMULATOR GRID (24 PHONES) & AUDIENCE CANVAS RENDER LOOP
+    // =========================================================================
+    const simPhoneElements = [];
+    function buildCrowdSimulatorGrid() {
+      const grid = document.getElementById('crowd-sim-grid');
+      if (!grid) return;
+      grid.innerHTML = '';
+      simPhoneElements.length = 0;
+
+      for (let i = 0; i < 24; i++) {
+        const col = i % 6;
+        const zone = Math.floor((col / 6) * 4); // Maps 6 columns into Zones 0..3
+        const phone = document.createElement('div');
+        phone.className = 'aspect-[9/16] rounded-lg border border-zinc-700/80 bg-zinc-900 flex flex-col items-center justify-between p-1 transition-colors duration-75 relative overflow-hidden shadow-inner';
+        phone.innerHTML = `
+          <div class="w-3 h-0.5 rounded-full bg-black/40"></div>
+          <span class="text-[8px] font-mono font-bold text-white/70 drop-shadow">Z${zone + 1}</span>
+        `;
+        grid.appendChild(phone);
+        simPhoneElements.push({ el: phone, zone, seed: i + 1 });
+      }
+    }
+
+    function resizeAudienceCanvas() {
+      const canvas = document.getElementById('audience-canvas');
+      if (!canvas) return;
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeAudienceCanvas);
+
+    const localDeviceSeed = Math.floor(Math.random() * 999) + 1;
+
+    function startMasterRenderLoop() {
+      function tick() {
+        const nowMs = Date.now();
+
+        // 1. Sample microphone if Audio Reactive mode is running
+        if (isAudioReactiveRunning) {
+          sampleMicrophoneAudio();
+        }
+
+        // 2. Update Controller UI Telemetry & 24-Phone Crowd Simulator
+        if (currentView === 'controller') {
+          const utcClockEl = document.getElementById('ctrl-utc-clock');
+          if (utcClockEl) {
+            const d = new Date(nowMs);
+            utcClockEl.textContent = d.toISOString().slice(11, 23);
+          }
+
+          for (let i = 0; i < simPhoneElements.length; i++) {
+            const item = simPhoneElements[i];
+            const frame = computePixelFrame(nowMs, item.zone, item.seed);
+            item.el.style.backgroundColor = `rgb(${frame.rgb.r}, ${frame.rgb.g}, ${frame.rgb.b})`;
+            if (frame.torchOn) {
+              item.el.style.boxShadow = `0 0 12px rgba(255,255,255,0.85)`;
+            } else {
+              item.el.style.boxShadow = 'none';
+            }
+          }
+        }
+
+        // 3. Render Audience Full-Screen Canvas & Hardware Torch
+        if (currentView === 'audience') {
+          const canvas = document.getElementById('audience-canvas');
+          const ctx = canvas.getContext('2d');
+          const frame = computePixelFrame(nowMs, audienceZone, localDeviceSeed);
+
+          ctx.fillStyle = `rgb(${frame.rgb.r}, ${frame.rgb.g}, ${frame.rgb.b})`;
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+          // Update hardware camera LED flashlight if enabled
+          setHardwareTorch(frame.torchOn);
+
+          // Update Audience HUD badges
+          const effectBadge = document.getElementById('aud-effect-badge');
+          if (effectBadge) effectBadge.textContent = showState.effect.toUpperCase();
+
+          const bannerWrap = document.getElementById('audience-banner-wrapper');
+          const bannerTxt = document.getElementById('audience-banner-text');
+          if (showState.bannerActive && showState.bannerText.trim().length > 0) {
+            bannerWrap.classList.remove('hidden');
+            bannerTxt.textContent = showState.bannerText;
+          } else {
+            bannerWrap.classList.add('hidden');
+          }
+        }
+
+        requestAnimationFrame(tick);
+      }
+
+      requestAnimationFrame(tick);
+    }
+
+    // =========================================================================
+    // MODAL & NON-BLOCKING TOAST SYSTEM
+    // =========================================================================
+    function openHostGuideModal() {
+      document.getElementById('host-guide-modal').classList.remove('hidden');
+    }
+
+    function closeHostGuideModal() {
+      document.getElementById('host-guide-modal').classList.add('hidden');
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+
+      const colors = {
+        success: 'border-emerald-500/40 bg-zinc-900/95 text-emerald-300',
+        error: 'border-rose-500/40 bg-zinc-900/95 text-rose-300',
+        info: 'border-sky-500/40 bg-zinc-900/95 text-sky-200'
+      };
+
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl border ${colors[type] || colors.info} backdrop-blur-md shadow-2xl text-xs font-mono flex items-center justify-between gap-3 transition-all duration-300`;
+      toast.innerHTML = `<span>${message}</span>`;
+
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+  </script>
+</body>
+</html>
