@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>SHSCrowdSync Live — Free Synchronized Crowd Light Show</title>
+  <title>CrowdSync Live — Free Synchronized Crowd Light Show</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Inter & JetBrains Mono -->
@@ -101,6 +101,16 @@
       display: block;
       border-radius: 8px;
     }
+
+    /* Shake animation for wrong PIN entry */
+    @keyframes shakeGate {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+    .animate-shake {
+      animation: shakeGate 0.35s ease-in-out;
+    }
   </style>
 </head>
 <body class="min-h-screen bg-obsidian text-zinc-100 selection:bg-sky-500/30">
@@ -124,7 +134,7 @@
         </div>
         <div>
           <div class="flex items-center gap-2">
-            <span class="font-extrabold tracking-tight text-lg sm:text-xl text-white">SHSCROWDSYNC</span>
+            <span class="font-extrabold tracking-tight text-lg sm:text-xl text-white">CROWDSYNC</span>
             <span class="text-[10px] font-mono font-bold uppercase tracking-widest px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">FREE • ZERO-SERVER</span>
           </div>
           <p class="text-xs text-zinc-400">Synchronized Stadium & Event Light Show Engine</p>
@@ -200,7 +210,12 @@
           <div>
             <div class="flex items-center justify-between mb-4">
               <span class="px-3 py-1 rounded-lg bg-fuchsia-500/15 text-fuchsia-400 font-mono text-xs font-bold uppercase">Mode 02 • Operator</span>
-              <span class="text-xs font-mono text-zinc-500">QR + LIVE AUDIO + VJ DECK</span>
+              <span class="text-xs font-mono text-amber-400 flex items-center gap-1">
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                </svg>
+                PIN PROTECTED
+              </span>
             </div>
             <h2 class="text-2xl font-bold text-white mb-2">Show Controller / VJ Deck</h2>
             <p class="text-sm text-zinc-400 mb-6">
@@ -223,11 +238,11 @@
             </div>
           </div>
 
-          <button onclick="enterControllerMode()" class="w-full py-4 px-6 rounded-xl bg-panel hover:bg-zinc-800 border border-fuchsia-500/40 text-white font-bold text-base shadow-lg shadow-fuchsia-500/10 flex items-center justify-center gap-2 transition cursor-pointer">
+          <button onclick="requestControllerAccess()" class="w-full py-4 px-6 rounded-xl bg-panel hover:bg-zinc-800 border border-fuchsia-500/40 text-white font-bold text-base shadow-lg shadow-fuchsia-500/10 flex items-center justify-center gap-2 transition cursor-pointer">
             <svg class="w-5 h-5 text-fuchsia-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
             </svg>
-            Launch Show Controller Deck
+            Unlock Show Controller Deck
           </button>
         </div>
       </div>
@@ -235,7 +250,7 @@
 
     <!-- Footer -->
     <footer class="max-w-6xl w-full mx-auto text-center text-xs text-zinc-500 font-mono py-2">
-      SHSCROWDSYNC ENGINE v2.4 • CLIENT-SIDE DETERMINISTIC PHASE SYNC • NO BACKEND REQUIRED
+      CROWDSYNC ENGINE v2.4 • CLIENT-SIDE DETERMINISTIC PHASE SYNC • NO BACKEND REQUIRED
     </footer>
   </div>
 
@@ -302,11 +317,11 @@
 
       <!-- Switch to Controller / Home -->
       <div class="flex items-center gap-2">
-        <button onclick="enterControllerMode()" class="px-4 py-2 rounded-full bg-black/75 hover:bg-zinc-900 backdrop-blur-md border border-fuchsia-400/40 text-xs font-mono font-semibold text-fuchsia-300 shadow-lg flex items-center gap-1.5 cursor-pointer">
+        <button onclick="requestControllerAccess()" class="px-4 py-2 rounded-full bg-black/75 hover:bg-zinc-900 backdrop-blur-md border border-fuchsia-400/40 text-xs font-mono font-semibold text-fuchsia-300 shadow-lg flex items-center gap-1.5 cursor-pointer">
           <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
           </svg>
-          Switch to Controller
+          Operator Deck
         </button>
         <button onclick="exitToLanding()" class="px-3 py-2 rounded-full bg-black/65 hover:bg-black/85 backdrop-blur-md border border-white/15 text-xs font-mono text-zinc-300 shadow-lg cursor-pointer">
           Exit
@@ -332,26 +347,39 @@
           </button>
           <div>
             <div class="flex items-center gap-2">
-              <span class="font-extrabold tracking-tight text-white text-base sm:text-lg">SHSCROWDSYNC VJ DECK</span>
+              <span class="font-extrabold tracking-tight text-white text-base sm:text-lg">CROWDSYNC VJ DECK</span>
               <span class="px-2 py-0.5 rounded bg-red-500/20 border border-red-500/40 text-red-400 font-mono text-[10px] font-bold flex items-center gap-1">
                 <span class="w-1.5 h-1.5 rounded-full bg-red-500 animate-ping"></span> LIVE TX
+              </span>
+              <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-mono text-[10px] font-bold">
+                <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                </svg>
+                PROTECTED
               </span>
             </div>
             <div class="text-[11px] font-mono text-zinc-400 flex items-center gap-3">
               <span>UTC CLOCK: <strong id="ctrl-utc-clock" class="text-sky-400">00:00:00.000</strong></span>
               <span class="hidden sm:inline">•</span>
-              <span class="hidden sm:inline">SYNC ENGINE: <strong class="text-emerald-400">BROADCAST + URL HASH + EPOCH</strong></span>
+              <span class="hidden sm:inline">SYNC ENGINE: <strong class="text-emerald-400">SALTED CHANNEL + URL HASH</strong></span>
             </div>
           </div>
         </div>
 
         <!-- Quick Actions -->
         <div class="flex flex-wrap items-center gap-2">
+          <button onclick="lockConsoleAndReturnToAudience()" class="px-3 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-xs font-mono font-bold text-amber-300 flex items-center gap-1.5 cursor-pointer" title="Lock Console & Switch to Audience View">
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+            Lock Console
+          </button>
+
           <button onclick="openHostGuideModal()" class="px-3 py-2 rounded-xl bg-panel hover:bg-zinc-800 border border-borderline text-xs font-mono text-zinc-300 flex items-center gap-1.5 cursor-pointer">
             <svg class="w-3.5 h-3.5 text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
-            Free Hosting Guide
+            Guide
           </button>
 
           <button onclick="launchAudienceTab()" class="px-3.5 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-xs font-mono font-bold text-sky-300 flex items-center gap-1.5 cursor-pointer">
@@ -359,10 +387,6 @@
               <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
             </svg>
             Launch Audience Tab
-          </button>
-
-          <button onclick="enterAudienceMode()" class="px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-xs font-mono font-bold text-emerald-300 flex items-center gap-1.5 cursor-pointer">
-            Preview Fullscreen
           </button>
         </div>
       </div>
@@ -639,7 +663,7 @@
               </div>
 
               <div>
-                <label class="block text-[10px] font-mono uppercase text-zinc-400 mb-1">Encoded State Join URL</label>
+                <label class="block text-[10px] font-mono uppercase text-zinc-400 mb-1">Audience-Only Join URL (PIN Stripped)</label>
                 <div class="flex gap-1.5">
                   <input id="share-url-input" type="text" readonly
                     class="w-full px-2.5 py-2 rounded-lg bg-obsidian border border-borderline font-mono text-[11px] text-zinc-400 focus:outline-none" />
@@ -648,6 +672,31 @@
                   </button>
                 </div>
               </div>
+            </div>
+          </div>
+
+          <!-- Operator Security & Custom Event PIN Setup -->
+          <div class="mt-4 pt-4 border-t border-borderline">
+            <div class="flex items-center justify-between mb-2">
+              <div class="flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                </svg>
+                <span class="text-xs font-mono font-bold uppercase text-zinc-200">Operator Access PIN & Channel Salt</span>
+              </div>
+              <span id="current-pin-badge" class="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                ACTIVE PIN: ••••
+              </span>
+            </div>
+            <p class="text-[11px] text-zinc-400 mb-2.5">
+              Protects the VJ Deck from unauthorized access and salts the sync channel signature. QR codes never contain your PIN.
+            </p>
+            <div class="flex gap-2">
+              <input id="custom-pin-input" type="text" maxlength="12" placeholder="New PIN (min 4 chars)"
+                class="flex-1 px-3 py-2 rounded-lg bg-obsidian border border-borderline font-mono text-xs font-bold tracking-widest text-amber-300 focus:outline-none focus:border-amber-400" />
+              <button onclick="saveCustomControllerPin()" class="px-3.5 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 font-mono text-xs font-bold shrink-0 cursor-pointer">
+                UPDATE PIN
+              </button>
             </div>
           </div>
         </section>
@@ -685,7 +734,79 @@
 
 
   <!-- ===================================================================== -->
-  <!-- 4. HOW TO HOST FOR FREE MODAL                                         -->
+  <!-- 4. CONTROLLER ACCESS GATE MODAL (PIN / PASSCODE LOCK)                 -->
+  <!-- ===================================================================== -->
+  <div id="controller-gate-modal" class="hidden fixed inset-0 z-[95] bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div id="controller-gate-card" class="bg-console border border-borderline rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-5">
+      <!-- Header -->
+      <div class="flex items-center justify-between border-b border-borderline pb-3.5">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-fuchsia-500/15 border border-fuchsia-500/30 text-fuchsia-400 flex items-center justify-center">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+          </div>
+          <div>
+            <h3 class="text-base font-extrabold text-white leading-tight">Operator Deck Lock</h3>
+            <p class="text-[11px] font-mono text-zinc-400">ENTER SHOW CONTROLLER PIN</p>
+          </div>
+        </div>
+        <button onclick="closeControllerGateModal()" class="p-1.5 rounded-lg bg-panel hover:bg-zinc-800 text-zinc-400 hover:text-white cursor-pointer" title="Cancel">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Passcode Display Input -->
+      <div class="space-y-2">
+        <div class="relative">
+          <input id="gate-pin-input" type="password" maxlength="12" autocomplete="off" placeholder="••••"
+            onkeydown="if(event.key === 'Enter') verifyControllerPin()"
+            class="w-full px-4 py-3.5 rounded-xl bg-obsidian border border-borderline text-center font-mono text-2xl font-black tracking-[0.4em] text-white focus:outline-none focus:border-fuchsia-500" />
+        </div>
+        <div id="gate-error-msg" class="hidden text-center text-xs font-mono font-bold text-rose-400">
+          ACCESS DENIED — INVALID OPERATOR PIN
+        </div>
+      </div>
+
+      <!-- Stadium Console Tactile Keypad -->
+      <div class="grid grid-cols-3 gap-2 font-mono">
+        <button type="button" onclick="appendGateDigit('1')" class="py-3 rounded-xl bg-panel hover:bg-zinc-800 active:scale-95 border border-borderline text-lg font-bold text-white transition cursor-pointer">1</button>
+        <button type="button" onclick="appendGateDigit('2')" class="py-3 rounded-xl bg-panel hover:bg-zinc-800 active:scale-95 border border-borderline text-lg font-bold text-white transition cursor-pointer">2</button>
+        <button type="button" onclick="appendGateDigit('3')" class="py-3 rounded-xl bg-panel hover:bg-zinc-800 active:scale-95 border border-borderline text-lg font-bold text-white transition cursor-pointer">3</button>
+        <button type="button" onclick="appendGateDigit('4')" class="py-3 rounded-xl bg-panel hover:bg-zinc-800 active:scale-95 border border-borderline text-lg font-bold text-white transition cursor-pointer">4</button>
+        <button type="button" onclick="appendGateDigit('5')" class="py-3 rounded-xl bg-panel hover:bg-zinc-800 active:scale-95 border border-borderline text-lg font-bold text-white transition cursor-pointer">5</button>
+        <button type="button" onclick="appendGateDigit('6')" class="py-3 rounded-xl bg-panel hover:bg-zinc-800 active:scale-95 border border-borderline text-lg font-bold text-white transition cursor-pointer">6</button>
+        <button type="button" onclick="appendGateDigit('7')" class="py-3 rounded-xl bg-panel hover:bg-zinc-800 active:scale-95 border border-borderline text-lg font-bold text-white transition cursor-pointer">7</button>
+        <button type="button" onclick="appendGateDigit('8')" class="py-3 rounded-xl bg-panel hover:bg-zinc-800 active:scale-95 border border-borderline text-lg font-bold text-white transition cursor-pointer">8</button>
+        <button type="button" onclick="appendGateDigit('9')" class="py-3 rounded-xl bg-panel hover:bg-zinc-800 active:scale-95 border border-borderline text-lg font-bold text-white transition cursor-pointer">9</button>
+        <button type="button" onclick="clearGatePin()" class="py-3 rounded-xl bg-obsidian hover:bg-zinc-900 active:scale-95 border border-borderline text-xs font-bold text-zinc-400 transition cursor-pointer">CLEAR</button>
+        <button type="button" onclick="appendGateDigit('0')" class="py-3 rounded-xl bg-panel hover:bg-zinc-800 active:scale-95 border border-borderline text-lg font-bold text-white transition cursor-pointer">0</button>
+        <button type="button" onclick="backspaceGatePin()" class="py-3 rounded-xl bg-obsidian hover:bg-zinc-900 active:scale-95 border border-borderline text-xs font-bold text-zinc-400 transition cursor-pointer">DEL</button>
+      </div>
+
+      <!-- Remember Session Toggle + Unlock CTA -->
+      <div class="space-y-3 pt-1">
+        <label class="flex items-center justify-between px-3 py-2 rounded-xl bg-obsidian border border-borderline cursor-pointer">
+          <span class="text-xs font-mono text-zinc-300">Remember on this device</span>
+          <input id="gate-remember-checkbox" type="checkbox" checked class="w-4 h-4 accent-fuchsia-500 rounded cursor-pointer" />
+        </label>
+
+        <button type="button" onclick="verifyControllerPin()" class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-fuchsia-600 to-indigo-600 hover:from-fuchsia-500 hover:to-indigo-500 text-white font-bold text-sm shadow-lg shadow-fuchsia-500/20 transition cursor-pointer">
+          UNLOCK CONTROLLER
+        </button>
+      </div>
+
+      <p class="text-center text-[11px] font-mono text-zinc-500">
+        Default factory PIN: <span class="text-zinc-300 font-bold">2026</span> • Changeable inside VJ Deck
+      </p>
+    </div>
+  </div>
+
+
+  <!-- ===================================================================== -->
+  <!-- 5. HOW TO HOST FOR FREE MODAL                                         -->
   <!-- ===================================================================== -->
   <div id="host-guide-modal" class="hidden fixed inset-0 z-[90] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-console border border-borderline rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-2xl space-y-5">
@@ -702,11 +823,21 @@
       <div class="space-y-4 text-sm text-zinc-300 leading-relaxed">
         <div class="p-4 rounded-xl bg-panel border border-borderline">
           <h4 class="font-bold text-white mb-1 flex items-center gap-2">
+            <span class="w-5 h-5 rounded-full bg-amber-500/20 text-amber-400 font-mono text-xs flex items-center justify-center">★</span>
+            Operator Security & Default PIN (2026)
+          </h4>
+          <p class="text-xs text-zinc-400">
+            To prevent fans from accessing the VJ Deck, the Show Controller is locked behind a PIN gate (default: <code class="text-amber-300 font-bold">2026</code>). Once unlocked, set a custom Event PIN inside the <strong>Operator Access PIN &amp; Channel Salt</strong> panel. Your PIN salts the broadcast signature and is never included in Audience QR codes.
+          </p>
+        </div>
+
+        <div class="p-4 rounded-xl bg-panel border border-borderline">
+          <h4 class="font-bold text-white mb-1 flex items-center gap-2">
             <span class="w-5 h-5 rounded-full bg-sky-500/20 text-sky-400 font-mono text-xs flex items-center justify-center">1</span>
             Why This Works Without Expensive Servers
           </h4>
           <p class="text-xs text-zinc-400">
-            Traditional light-show apps pay thousands of dollars for persistent WebSocket clusters that often crash when 10,000 fans hit cell towers simultaneously. <strong>SHSCrowdSync Live</strong> encodes the active show state directly into the QR URL hash and synchronizes every phone's animation phase using <strong>Deterministic UTC Epoch Timestamps</strong> (<code>Date.now()</code>). Even if stadium cellular data drops completely after scanning, every phone stays locked in phase!
+            Traditional light-show apps pay thousands of dollars for persistent WebSocket clusters that often crash when 10,000 fans hit cell towers simultaneously. <strong>CrowdSync Live</strong> encodes the active show state directly into the QR URL hash and synchronizes every phone's animation phase using <strong>Deterministic UTC Epoch Timestamps</strong> (<code>Date.now()</code>). Even if stadium cellular data drops completely after scanning, every phone stays locked in phase!
           </p>
         </div>
 
@@ -740,7 +871,7 @@
   <!-- ===================================================================== -->
   <script>
     /**
-     * SHSCrowdSync Live — Core State & Deterministic Sync Engine
+     * CrowdSync Live — Core State & Deterministic Sync Engine
      * Supports:
      * 1. Cross-tab / local multi-window real-time sync via BroadcastChannel + localStorage events
      * 2. URL Hash state encoding (#state=...) for instant QR code / link state transfer
@@ -782,27 +913,82 @@
     // Tap Tempo state
     let tapTimestamps = [];
 
-    // BroadcastChannel for zero-latency cross-tab communication
-    const channelName = 'SHScrowdsync_live_bus_v1';
-    let broadcastBus = null;
-    try {
-      broadcastBus = new BroadcastChannel(channelName);
-      broadcastBus.onmessage = (event) => {
-        if (event.data && event.data.type === 'STATE_UPDATE') {
-          const incoming = event.data.payload;
-          if (incoming.room === showState.room) {
-            showState = { ...showState, ...incoming };
-            syncControllerUIFromState();
-          }
-        }
-      };
-    } catch (e) {
-      // Fallback handled by storage event listener below
+    // =========================================================================
+    // CONTROLLER PIN SECURITY & SALTED BROADCAST CHANNEL
+    // =========================================================================
+    const DEFAULT_CONTROLLER_PIN = '2026';
+    const PIN_STORAGE_KEY = 'crowdsync_operator_pin_v1';
+    const SESSION_UNLOCK_KEY = 'crowdsync_operator_unlocked_v1';
+
+    function getActiveControllerPin() {
+      try {
+        const stored = localStorage.getItem(PIN_STORAGE_KEY);
+        if (stored && stored.trim().length >= 4) return stored.trim();
+      } catch (e) {}
+      return DEFAULT_CONTROLLER_PIN;
     }
 
-    // Listen to localStorage changes for cross-tab fallback (Safari private mode / older browsers)
+    function computeChannelSignature(pin) {
+      // Lightweight deterministic hash of the operator PIN to salt broadcast channels
+      let hash = 2166136261;
+      const str = `CROWDSYNC_SALT_${pin}`;
+      for (let i = 0; i < str.length; i++) {
+        hash ^= str.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+      return (hash >>> 0).toString(16);
+    }
+
+    function isOperatorSessionUnlocked() {
+      try {
+        return sessionStorage.getItem(SESSION_UNLOCK_KEY) === computeChannelSignature(getActiveControllerPin());
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function setOperatorSessionUnlocked(unlocked) {
+      try {
+        if (unlocked) {
+          sessionStorage.setItem(SESSION_UNLOCK_KEY, computeChannelSignature(getActiveControllerPin()));
+        } else {
+          sessionStorage.removeItem(SESSION_UNLOCK_KEY);
+        }
+      } catch (e) {}
+    }
+
+    // BroadcastChannel for zero-latency cross-tab communication
+    let broadcastBus = null;
+    function initBroadcastBus() {
+      if (broadcastBus) {
+        try { broadcastBus.close(); } catch (e) {}
+      }
+      const sig = computeChannelSignature(getActiveControllerPin());
+      const channelName = `crowdsync_live_bus_${sig}`;
+      try {
+        broadcastBus = new BroadcastChannel(channelName);
+        broadcastBus.onmessage = (event) => {
+          if (event.data && event.data.type === 'STATE_UPDATE') {
+            if (event.data.sig !== computeChannelSignature(getActiveControllerPin())) return;
+            const incoming = event.data.payload;
+            if (incoming.room === showState.room) {
+              showState = { ...showState, ...incoming };
+              syncControllerUIFromState();
+            }
+          }
+        };
+      } catch (e) {
+        // Fallback handled by storage event listener below
+      }
+    }
+    initBroadcastBus();
+
+    // Listen to localStorage changes for cross-tab fallback
     window.addEventListener('storage', (e) => {
-      if (e.key === 'SHScrowdsync_shared_state' && e.newValue) {
+      if (e.key === PIN_STORAGE_KEY) {
+        initBroadcastBus();
+      }
+      if (e.key === 'crowdsync_shared_state' && e.newValue) {
         try {
           const incoming = JSON.parse(e.newValue);
           if (incoming.room === showState.room) {
@@ -836,7 +1022,7 @@
      */
     function parseUrlParameters() {
       const urlParams = new URLSearchParams(window.location.search);
-      const modeParam = urlParams.get('mode');
+      const modeParam = urlParams.get('mode') || urlParams.get('role');
       const roomParam = urlParams.get('room');
 
       // Check URL hash for encoded show state
@@ -844,6 +1030,8 @@
         try {
           const encoded = window.location.hash.slice(3);
           const decoded = JSON.parse(decodeURIComponent(atob(encoded)));
+          // Strip any sensitive fields if somehow injected
+          delete decoded.pin;
           showState = { ...showState, ...decoded };
         } catch (e) {
           console.warn('Could not decode state hash:', e);
@@ -856,7 +1044,7 @@
 
       // Check localStorage if same-browser tab launched
       try {
-        const saved = localStorage.getItem('SHScrowdsync_shared_state');
+        const saved = localStorage.getItem('crowdsync_shared_state');
         if (saved) {
           const parsed = JSON.parse(saved);
           if (!roomParam || parsed.room === showState.room) {
@@ -876,7 +1064,7 @@
       if (modeParam === 'audience') {
         enterAudienceMode(true);
       } else if (modeParam === 'controller') {
-        enterControllerMode();
+        requestControllerAccess();
       }
     }
 
@@ -886,16 +1074,20 @@
     function broadcastStateChange(updateQr = true) {
       showState.updatedAt = Date.now();
 
-      // 1. BroadcastChannel (instant cross-tab)
+      // 1. BroadcastChannel (instant cross-tab with PIN signature)
       if (broadcastBus) {
         try {
-          broadcastBus.postMessage({ type: 'STATE_UPDATE', payload: showState });
+          broadcastBus.postMessage({
+            type: 'STATE_UPDATE',
+            sig: computeChannelSignature(getActiveControllerPin()),
+            payload: showState
+          });
         } catch (e) {}
       }
 
       // 2. localStorage persistence & storage event trigger
       try {
-        localStorage.setItem('SHScrowdsync_shared_state', JSON.stringify(showState));
+        localStorage.setItem('crowdsync_shared_state', JSON.stringify(showState));
       } catch (e) {}
 
       // 3. Update shareable URL & QR Code
@@ -972,6 +1164,119 @@
       showToast(`Joined Room ${showState.room} • UTC Clock Sync Locked`, 'success');
     }
 
+    /**
+     * Gatekeeper for entering the Show Controller / VJ Deck.
+     * Checks sessionStorage unlock token or opens the PIN Gate Modal.
+     */
+    function requestControllerAccess() {
+      if (isOperatorSessionUnlocked()) {
+        enterControllerMode();
+        return;
+      }
+      openControllerGateModal();
+    }
+
+    function openControllerGateModal() {
+      const modal = document.getElementById('controller-gate-modal');
+      const input = document.getElementById('gate-pin-input');
+      const errEl = document.getElementById('gate-error-msg');
+      if (errEl) errEl.classList.add('hidden');
+      if (input) input.value = '';
+      modal.classList.remove('hidden');
+      setTimeout(() => {
+        if (input) input.focus();
+      }, 60);
+    }
+
+    function closeControllerGateModal() {
+      document.getElementById('controller-gate-modal').classList.add('hidden');
+    }
+
+    function appendGateDigit(digit) {
+      const input = document.getElementById('gate-pin-input');
+      if (!input || input.value.length >= 12) return;
+      input.value += digit;
+      document.getElementById('gate-error-msg').classList.add('hidden');
+    }
+
+    function clearGatePin() {
+      const input = document.getElementById('gate-pin-input');
+      if (input) input.value = '';
+      document.getElementById('gate-error-msg').classList.add('hidden');
+    }
+
+    function backspaceGatePin() {
+      const input = document.getElementById('gate-pin-input');
+      if (input && input.value.length > 0) {
+        input.value = input.value.slice(0, -1);
+      }
+    }
+
+    function verifyControllerPin() {
+      const input = document.getElementById('gate-pin-input');
+      const rememberCheck = document.getElementById('gate-remember-checkbox');
+      const errEl = document.getElementById('gate-error-msg');
+      const cardEl = document.getElementById('controller-gate-card');
+
+      const entered = (input ? input.value : '').trim();
+      const expected = getActiveControllerPin();
+
+      if (entered === expected) {
+        if (rememberCheck && rememberCheck.checked) {
+          setOperatorSessionUnlocked(true);
+        } else {
+          setOperatorSessionUnlocked(false);
+        }
+        closeControllerGateModal();
+        enterControllerMode();
+        showToast('Operator Console Unlocked', 'success');
+      } else {
+        errEl.classList.remove('hidden');
+        cardEl.classList.remove('animate-shake');
+        void cardEl.offsetWidth; // Trigger reflow to restart shake
+        cardEl.classList.add('animate-shake');
+        if (input) {
+          input.value = '';
+          input.focus();
+        }
+      }
+    }
+
+    function saveCustomControllerPin() {
+      const input = document.getElementById('custom-pin-input');
+      const newPin = (input ? input.value : '').trim().replace(/[^a-zA-Z0-9]/g, '');
+      if (newPin.length < 4) {
+        showToast('PIN must be at least 4 alphanumeric characters', 'error');
+        return;
+      }
+      try {
+        localStorage.setItem(PIN_STORAGE_KEY, newPin);
+      } catch (e) {}
+
+      // Re-salt broadcast channel and refresh session token
+      initBroadcastBus();
+      if (isOperatorSessionUnlocked() || sessionStorage.getItem(SESSION_UNLOCK_KEY)) {
+        setOperatorSessionUnlocked(true);
+      }
+      if (input) input.value = '';
+      updatePinStatusBadge();
+      broadcastStateChange(true);
+      showToast('Operator PIN updated & channel re-salted!', 'success');
+    }
+
+    function updatePinStatusBadge() {
+      const badge = document.getElementById('current-pin-badge');
+      if (!badge) return;
+      const pin = getActiveControllerPin();
+      badge.textContent = `ACTIVE PIN: ${'•'.repeat(pin.length)}`;
+    }
+
+    function lockConsoleAndReturnToAudience() {
+      setOperatorSessionUnlocked(false);
+      showToast('Controller Locked — Switched to Audience View', 'info');
+      enterAudienceMode(true);
+    }
+
     function enterControllerMode() {
       releaseScreenWakeLock();
       setHardwareTorch(false);
@@ -981,6 +1286,7 @@
       document.getElementById('audience-view').classList.add('hidden');
       document.getElementById('controller-view').classList.remove('hidden');
 
+      updatePinStatusBadge();
       syncControllerUIFromState();
       refreshQrAndShareLink();
     }
