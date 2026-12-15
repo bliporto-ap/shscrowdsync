@@ -176,15 +176,15 @@
     <!-- Minimal Floating Bottom Zone Selector -->
     <div id="audience-hud-bottom" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-20 w-[94%] max-w-md bg-black/60 backdrop-blur-md border border-white/15 p-2 rounded-2xl shadow-2xl transition-opacity duration-300">
       <div class="flex items-center justify-between px-2 pb-1.5 text-[10px] font-mono-code uppercase tracking-wider text-white/70">
-        <span>Your Stadium Section</span>
+        <span>Your Section Number</span>
         <span id="torch-status-badge" class="text-white/50">TORCH: STANDBY</span>
       </div>
       <div class="grid grid-cols-5 gap-1.5" id="zone-selector-buttons">
-        <button data-zone="0" onclick="setAudienceZone(0)" class="zone-btn py-2 rounded-xl text-xs font-bold bg-white text-black transition">NORTH</button>
-        <button data-zone="1" onclick="setAudienceZone(1)" class="zone-btn py-2 rounded-xl text-xs font-bold bg-white/10 text-white hover:bg-white/20 transition">EAST</button>
-        <button data-zone="2" onclick="setAudienceZone(2)" class="zone-btn py-2 rounded-xl text-xs font-bold bg-white/10 text-white hover:bg-white/20 transition">SOUTH</button>
-        <button data-zone="3" onclick="setAudienceZone(3)" class="zone-btn py-2 rounded-xl text-xs font-bold bg-white/10 text-white hover:bg-white/20 transition">WEST</button>
-        <button data-zone="4" onclick="setAudienceZone(4)" class="zone-btn py-2 rounded-xl text-xs font-bold bg-white/10 text-white hover:bg-white/20 transition">FLOOR</button>
+        <button data-zone="0" onclick="setAudienceZone(0)" class="zone-btn py-2 rounded-xl text-sm font-mono-code font-extrabold bg-white text-black transition">1</button>
+        <button data-zone="1" onclick="setAudienceZone(1)" class="zone-btn py-2 rounded-xl text-sm font-mono-code font-extrabold bg-white/10 text-white hover:bg-white/20 transition">2</button>
+        <button data-zone="2" onclick="setAudienceZone(2)" class="zone-btn py-2 rounded-xl text-sm font-mono-code font-extrabold bg-white/10 text-white hover:bg-white/20 transition">3</button>
+        <button data-zone="3" onclick="setAudienceZone(3)" class="zone-btn py-2 rounded-xl text-sm font-mono-code font-extrabold bg-white/10 text-white hover:bg-white/20 transition">4</button>
+        <button data-zone="4" onclick="setAudienceZone(4)" class="zone-btn py-2 rounded-xl text-sm font-mono-code font-extrabold bg-white/10 text-white hover:bg-white/20 transition">5</button>
       </div>
     </div>
   </div>
@@ -240,34 +240,59 @@
           </div>
 
           <div class="grid grid-cols-2 sm:grid-cols-3 gap-3" id="effect-pads">
-            <button data-effect="solid" onclick="setEffect('solid')" class="effect-pad p-4 rounded-2xl border border-slate-700/80 bg-slate-800/60 hover:bg-slate-800 text-left transition">
-              <div class="text-lg font-extrabold text-white mb-0.5">Solid Wash</div>
-              <div class="text-xs text-slate-400">Full stadium color flood</div>
+            <button data-effect="solid" onclick="setEffect('solid')" class="effect-pad p-3.5 rounded-2xl border border-slate-700/80 bg-slate-800/60 hover:bg-slate-800 text-left transition">
+              <div class="text-base font-extrabold text-white mb-0.5">Solid Wash</div>
+              <div class="text-[11px] text-slate-400">Full crowd color flood</div>
             </button>
 
-            <button data-effect="pulse" onclick="setEffect('pulse')" class="effect-pad p-4 rounded-2xl border border-slate-700/80 bg-slate-800/60 hover:bg-slate-800 text-left transition">
-              <div class="text-lg font-extrabold text-white mb-0.5">BPM Pulse</div>
-              <div class="text-xs text-slate-400">Heartbeat beat-synced glow</div>
+            <button data-effect="pulse" onclick="setEffect('pulse')" class="effect-pad p-3.5 rounded-2xl border border-slate-700/80 bg-slate-800/60 hover:bg-slate-800 text-left transition">
+              <div class="text-base font-extrabold text-white mb-0.5">BPM Pulse</div>
+              <div class="text-[11px] text-slate-400">Beat-synced heartbeat</div>
             </button>
 
-            <button data-effect="wave" onclick="setEffect('wave')" class="effect-pad p-4 rounded-2xl border border-cyan-400 bg-cyan-500/15 text-left transition">
-              <div class="text-lg font-extrabold text-white mb-0.5">Stadium Wave</div>
-              <div class="text-xs text-cyan-200/80">Sweeps across sections</div>
+            <button data-effect="wave" onclick="setEffect('wave')" class="effect-pad p-3.5 rounded-2xl border border-cyan-400 bg-cyan-500/15 text-left transition">
+              <div class="text-base font-extrabold text-white mb-0.5">Horizontal Wave</div>
+              <div class="text-[11px] text-cyan-200/80">Sweeps sections 1 → 5</div>
             </button>
 
-            <button data-effect="strobe" onclick="setEffect('strobe')" class="effect-pad p-4 rounded-2xl border border-slate-700/80 bg-slate-800/60 hover:bg-slate-800 text-left transition">
-              <div class="text-lg font-extrabold text-white mb-0.5">Hyper Strobe</div>
-              <div class="text-xs text-slate-400">High-energy flash + Torch</div>
+            <button data-effect="vertical" onclick="setEffect('vertical')" class="effect-pad p-3.5 rounded-2xl border border-slate-700/80 bg-slate-800/60 hover:bg-slate-800 text-left transition">
+              <div class="text-base font-extrabold text-white mb-0.5">Vertical Wave</div>
+              <div class="text-[11px] text-slate-400">Rising &amp; falling screen tide</div>
             </button>
 
-            <button data-effect="sparkle" onclick="setEffect('sparkle')" class="effect-pad p-4 rounded-2xl border border-slate-700/80 bg-slate-800/60 hover:bg-slate-800 text-left transition">
-              <div class="text-lg font-extrabold text-white mb-0.5">Starlight</div>
-              <div class="text-xs text-slate-400">Twinkling camera flashes</div>
+            <button data-effect="ocean" onclick="setEffect('ocean')" class="effect-pad p-3.5 rounded-2xl border border-slate-700/80 bg-slate-800/60 hover:bg-slate-800 text-left transition">
+              <div class="text-base font-extrabold text-white mb-0.5">Ocean Wave</div>
+              <div class="text-[11px] text-slate-400">Rolling crest &amp; white foam</div>
             </button>
 
-            <button data-effect="blackout" onclick="setEffect('blackout')" class="effect-pad p-4 rounded-2xl border border-slate-700/80 bg-slate-950 hover:bg-black text-left transition">
-              <div class="text-lg font-extrabold text-rose-400 mb-0.5">Blackout</div>
-              <div class="text-xs text-slate-500">Dramatic pre-drop dark</div>
+            <button data-effect="ripple" onclick="setEffect('ripple')" class="effect-pad p-3.5 rounded-2xl border border-slate-700/80 bg-slate-800/60 hover:bg-slate-800 text-left transition">
+              <div class="text-base font-extrabold text-white mb-0.5">Center Ripple</div>
+              <div class="text-[11px] text-slate-400">Radiates out from Sec 3</div>
+            </button>
+
+            <button data-effect="alternate" onclick="setEffect('alternate')" class="effect-pad p-3.5 rounded-2xl border border-slate-700/80 bg-slate-800/60 hover:bg-slate-800 text-left transition">
+              <div class="text-base font-extrabold text-white mb-0.5">Odd / Even Flip</div>
+              <div class="text-[11px] text-slate-400">Sec 1·3·5 vs 2·4 beat swap</div>
+            </button>
+
+            <button data-effect="strobe" onclick="setEffect('strobe')" class="effect-pad p-3.5 rounded-2xl border border-slate-700/80 bg-slate-800/60 hover:bg-slate-800 text-left transition">
+              <div class="text-base font-extrabold text-white mb-0.5">Hyper Strobe</div>
+              <div class="text-[11px] text-slate-400">High-energy flash + Torch</div>
+            </button>
+
+            <button data-effect="sparkle" onclick="setEffect('sparkle')" class="effect-pad p-3.5 rounded-2xl border border-slate-700/80 bg-slate-800/60 hover:bg-slate-800 text-left transition">
+              <div class="text-base font-extrabold text-white mb-0.5">Starlight</div>
+              <div class="text-[11px] text-slate-400">Twinkling camera flashes</div>
+            </button>
+
+            <button data-effect="fireflies" onclick="setEffect('fireflies')" class="effect-pad p-3.5 rounded-2xl border border-slate-700/80 bg-slate-800/60 hover:bg-slate-800 text-left transition">
+              <div class="text-base font-extrabold text-white mb-0.5">Slow Fireflies</div>
+              <div class="text-[11px] text-slate-400">Warm breathing glow</div>
+            </button>
+
+            <button data-effect="blackout" onclick="setEffect('blackout')" class="effect-pad p-3.5 rounded-2xl border border-slate-700/80 bg-slate-950 hover:bg-black text-left transition sm:col-span-2">
+              <div class="text-base font-extrabold text-rose-400 mb-0.5">Blackout</div>
+              <div class="text-[11px] text-slate-500">Dramatic pre-drop dark</div>
             </button>
           </div>
 
@@ -398,7 +423,7 @@
         <section class="bg-slate-900/75 border border-slate-800 rounded-3xl p-5 sm:p-6 shadow-xl">
           <div class="flex items-center justify-between mb-3">
             <h2 class="text-xs font-mono-code uppercase tracking-wider text-slate-400 font-bold">Live 24-Phone Crowd Monitor</h2>
-            <span class="text-[11px] font-mono-code text-slate-500">N • E • S • W • FLR</span>
+            <span class="text-[11px] font-mono-code text-slate-500">SEC 1 • 2 • 3 • 4 • 5</span>
           </div>
           <div id="crowd-simulator-grid" class="grid grid-cols-6 gap-2 bg-slate-950 p-3.5 rounded-2xl border border-slate-800">
             <!-- Populated by JS -->
@@ -912,10 +937,11 @@
 
       document.querySelectorAll('.effect-pad').forEach(btn => {
         const isActive = btn.getAttribute('data-effect') === showState.effect;
+        const spanClass = btn.getAttribute('data-effect') === 'blackout' ? ' sm:col-span-2' : '';
         if (isActive) {
-          btn.className = 'effect-pad p-4 rounded-2xl border border-cyan-400 bg-cyan-500/15 text-left transition shadow-lg shadow-cyan-500/10';
+          btn.className = 'effect-pad p-3.5 rounded-2xl border border-cyan-400 bg-cyan-500/15 text-left transition shadow-lg shadow-cyan-500/10' + spanClass;
         } else {
-          btn.className = 'effect-pad p-4 rounded-2xl border border-slate-700/80 bg-slate-800/60 hover:bg-slate-800 text-left transition';
+          btn.className = 'effect-pad p-3.5 rounded-2xl border border-slate-700/80 bg-slate-800/60 hover:bg-slate-800 text-left transition' + spanClass;
         }
       });
     }
@@ -975,8 +1001,8 @@
       document.querySelectorAll('.zone-btn').forEach(btn => {
         const isSel = parseInt(btn.getAttribute('data-zone'), 10) === z;
         btn.className = isSel
-          ? 'zone-btn py-2 rounded-xl text-xs font-bold bg-white text-black transition'
-          : 'zone-btn py-2 rounded-xl text-xs font-bold bg-white/10 text-white hover:bg-white/20 transition';
+          ? 'zone-btn py-2 rounded-xl text-sm font-mono-code font-extrabold bg-white text-black transition'
+          : 'zone-btn py-2 rounded-xl text-sm font-mono-code font-extrabold bg-white/10 text-white hover:bg-white/20 transition';
       });
     }
 
@@ -1010,7 +1036,7 @@
       return `rgb(${r}, ${g}, ${bl})`;
     }
 
-    // Computes exact RGB color & torch state for a given phone (zone + seat seed) at UTC timestamp `nowMs`
+    // Computes exact RGB color, vertical fill/gradient, & torch state for a given phone (zone 0..4 + seat seed) at UTC timestamp `nowMs`
     function computePixelFrame(nowMs, zone, seatSeed) {
       const beatDurationMs = 60000 / (showState.bpm || 128);
       const beatPhase = (nowMs % beatDurationMs) / beatDurationMs; // 0.0 -> 1.0
@@ -1035,7 +1061,7 @@
       }
 
       if (showState.effect === 'wave') {
-        // Phase shifts smoothly across zones 0..4
+        // Horizontal wave sweeping across sections 1 -> 5
         const waveCycleMs = beatDurationMs * 4;
         const angle = ((nowMs % waveCycleMs) / waveCycleMs) * Math.PI * 2 - (zone * 0.95);
         const mix = (Math.sin(angle) + 1) / 2;
@@ -1043,6 +1069,69 @@
           color: lerpColor(showState.secondary, showState.primary, mix),
           torch: mix > 0.88,
           scale: 1 + mix * 0.05
+        };
+      }
+
+      if (showState.effect === 'vertical') {
+        // Vertical Wave: rising & falling tide across the phone screen + staggered by section
+        const cycleMs = beatDurationMs * 3;
+        const angle = ((nowMs % cycleMs) / cycleMs) * Math.PI * 2 - (zone * 0.45);
+        const level = (Math.sin(angle) + 1) / 2; // 0 (bottom) to 1 (top)
+        return {
+          color: lerpColor(showState.secondary, showState.primary, level),
+          gradient: {
+            topColor: showState.secondary,
+            bottomColor: showState.primary,
+            split: 1 - level
+          },
+          torch: level > 0.86,
+          scale: 1 + level * 0.05
+        };
+      }
+
+      if (showState.effect === 'ocean') {
+        // Ocean Wave: rolling swell with white-cap crest across sections 1 -> 5
+        const swellCycleMs = beatDurationMs * 5;
+        const phase = ((nowMs % swellCycleMs) / swellCycleMs) * Math.PI * 2 - (zone * 0.85);
+        const swell = (Math.sin(phase) + 1) / 2; // 0..1
+        // Sharp crest near the peak of the wave
+        const crest = Math.pow(swell, 4.5);
+        const baseOcean = lerpColor(showState.secondary, showState.primary, swell);
+        const finalColor = crest > 0.55 ? lerpColor(baseOcean, '#ffffff', (crest - 0.55) * 1.9) : baseOcean;
+        return {
+          color: finalColor,
+          gradient: {
+            topColor: crest > 0.45 ? '#ffffff' : showState.secondary,
+            bottomColor: baseOcean,
+            split: Math.max(0.12, 1 - swell * 0.88)
+          },
+          torch: crest > 0.72,
+          scale: 1 + crest * 0.07
+        };
+      }
+
+      if (showState.effect === 'ripple') {
+        // Center Ripple: radiates outward from Section 3 (index 2) -> Sec 2 & 4 -> Sec 1 & 5
+        const distFromCenter = Math.abs(zone - 2); // 0, 1, 2
+        const rippleCycleMs = beatDurationMs * 2.5;
+        const angle = ((nowMs % rippleCycleMs) / rippleCycleMs) * Math.PI * 2 - (distFromCenter * 1.15);
+        const ring = Math.max(0, Math.sin(angle));
+        return {
+          color: lerpColor(showState.secondary, showState.primary, Math.pow(ring, 1.5)),
+          torch: ring > 0.85,
+          scale: 1 + ring * 0.06
+        };
+      }
+
+      if (showState.effect === 'alternate') {
+        // Odd / Even Flip: Sections 1, 3, 5 vs Sections 2, 4 swap colors every beat
+        const beatIndex = Math.floor(nowMs / beatDurationMs);
+        const isOddSection = (zone % 2 === 0); // zone 0=Sec 1, zone 2=Sec 3, zone 4=Sec 5
+        const active = (beatIndex % 2 === 0) ? isOddSection : !isOddSection;
+        return {
+          color: active ? showState.primary : showState.secondary,
+          torch: active,
+          scale: active ? 1.05 : 0.98
         };
       }
 
@@ -1070,17 +1159,30 @@
         };
       }
 
+      if (showState.effect === 'fireflies') {
+        // Slow Fireflies: organic, asynchronous breathing glow per phone
+        const speed = 0.0018 + (seatSeed % 7) * 0.00025;
+        const offset = seatSeed * 1.73;
+        const glow = Math.pow((Math.sin(nowMs * speed + offset) + 1) / 2, 2.4);
+        const darkBase = lerpColor('#04060c', showState.secondary, 0.25);
+        return {
+          color: lerpColor(darkBase, showState.primary, glow),
+          torch: glow > 0.92,
+          scale: 1 + glow * 0.03
+        };
+      }
+
       return { color: showState.primary, torch: false, scale: 1 };
     }
 
-    // Build 24 simulated phones in VJ Deck
+    // Build 24 simulated phones in VJ Deck (labeled 1..5)
     const simGrid = document.getElementById('crowd-simulator-grid');
     const simCells = [];
-    const zoneLabels = ['N', 'E', 'S', 'W', 'FLR'];
+    const zoneLabels = ['1', '2', '3', '4', '5'];
     for (let i = 0; i < 24; i++) {
       const z = i % 5;
       const cell = document.createElement('div');
-      cell.className = 'aspect-[9/16] rounded-lg border border-white/15 flex items-end justify-center pb-1 text-[9px] font-mono-code font-bold text-white/80 shadow-inner transition-colors duration-75';
+      cell.className = 'aspect-[9/16] rounded-lg border border-white/15 flex items-end justify-center pb-1 text-[10px] font-mono-code font-extrabold text-white/90 shadow-inner transition-colors duration-75';
       cell.textContent = zoneLabels[z];
       simGrid.appendChild(cell);
       simCells.push({ el: cell, zone: z, seed: i + 1 });
@@ -1103,7 +1205,17 @@
 
       if (currentView === 'audience') {
         const frame = computePixelFrame(now, audienceZone, localSeatSeed);
-        ctx.fillStyle = frame.color;
+        if (frame.gradient) {
+          const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+          const s = Math.min(0.95, Math.max(0.05, frame.gradient.split));
+          grad.addColorStop(0, frame.gradient.topColor);
+          grad.addColorStop(Math.max(0, s - 0.12), frame.gradient.topColor);
+          grad.addColorStop(Math.min(1, s + 0.12), frame.gradient.bottomColor);
+          grad.addColorStop(1, frame.gradient.bottomColor);
+          ctx.fillStyle = grad;
+        } else {
+          ctx.fillStyle = frame.color;
+        }
         ctx.fillRect(0, 0, canvas.width, canvas.height);
 
         // Animate chant text beat pulse
@@ -1119,7 +1231,12 @@
         for (let i = 0; i < simCells.length; i++) {
           const item = simCells[i];
           const frame = computePixelFrame(now, item.zone, item.seed);
-          item.el.style.backgroundColor = frame.color;
+          if (frame.gradient) {
+            const pct = Math.round(frame.gradient.split * 100);
+            item.el.style.background = `linear-gradient(to bottom, ${frame.gradient.topColor} ${Math.max(0, pct - 15)}%, ${frame.gradient.bottomColor} ${Math.min(100, pct + 15)}%)`;
+          } else {
+            item.el.style.background = frame.color;
+          }
         }
       }
 
